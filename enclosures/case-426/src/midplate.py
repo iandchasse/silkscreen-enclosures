@@ -4,34 +4,42 @@
   - clicks into the tub (Rev K): four detent strips at its edges snap into pockets in the tub's
     walls, so the display, the midplate and the PCBA can go in as one stack and stay there
   - separates the battery from the glass
-  - carries bridge springs whose nubs rest on the PCB front face and hold the screen
-    against the bezel lip, taking up the panel's +-0.2 mm thickness tolerance
-    (no foam, no tape)
-It is cut away around every through-hole lead that stands proud of the PCB front.
+  - carries six bridge springs, each a straight strip with a ridge across it that rests on the PCB
+    front face, and holds the screen against the bezel lip, taking up the panel's +-0.2 mm thickness
+    tolerance (no foam, no tape)
+It is opened in rounded bays round every group of through-hole leads that stands proud of the PCB
+front, and in arced windows between them (midplate_look.py).
 Printed screen side down; the springs are short bridges, so no supports are needed.
 """
 import math
 import cadquery as cq
 import hw
 import params as P
+import midplate_look
+import shapely.geometry as sg
 from geom import box, rbox, zcyl, xz_prism, yz_prism
 from body import usb
 
 EDGE_CLR = 0.2
-Y_BOTTOM = 7.6                   # stays above the PCB's FPC slot (5.65..7.15) so the tails pass freely
+Y_BOTTOM = 9.6                   # above the PCB's FPC slot (5.65..7.15). 2.0 higher since 2026-12-04 (was 7.6), for more
+                                 # room where the screen's ribbons fold under the glass and drop into the slot
+CORNER_R = 2.0                   # the two bottom corners, tangent to the edge the latch notches leave
 SPRING_L, SPRING_W, SPRING_T = 14.0, 3.0, 0.4
 SPRING_SLOT = 0.5
-NUB_D, NUB_H = 2.2, 0.75         # nub reaches 0.35 past the PCB front face at the nominal stack, which
+NUB_H = 0.75                     # the ridge reaches 0.35 past the PCB front face at the nominal stack, which
                                  # centres the 0..0.6 take-up window over the panel's +-0.2 thickness
+RIDGE = (2.4, 1.2)               # the ridge along the strip: at the strip, at its tip; it spans the strip's width.
+                                 # 2.4 / 1.2 leaves a spring as stiff as the round nub d2.2 it replaces (beam model)
 LEAD_CLR = 0.5
 
-# Spring centres. They press the board back onto the lid's posts, so Rev G adds one on each side
-# near the side buttons (y 61.5 and 93.5 are the two that had no support near them) - the plunger
-# sitting where the nub expects it is what makes a side button land squarely.
-# The x-axis spring at (53.0, 102.0) is gone (2026-10-24): J6's eight lead holes cut its strip through at every pin column, so as
-# sliced it was six loose islands over the open window and a nub that was a sliver of one: it pushed on nothing.
-SPRINGS = [(8.0, 11.5, 'x'), (52.0, 11.5, 'x'), (52.5, 70.0, 'y'), (14.0, 70.0, 'y'),
-           (12.0, 61.5, 'y'), (52.5, 88.0, 'y')]
+# Spring centres (x, y, the axis the strip runs along). Every strip is straight, whole and on its own (2026-12-04): no
+# lead hole bites into one and no two windows meet, so each slices as a plain bridge. Before, the two left springs ran
+# into one crooked strip and the two right ones had lead holes cut through their sides, which printed as curves in
+# mid-air. They hold the screen against the bezel lip and press the board back onto the lid's posts.
+SPRINGS = [(8.0, 13.5, 'x'), (52.0, 13.5, 'x'),          # the bottom pair, under the lip
+           (11.0, 61.0, 'y'), (19.0, 61.0, 'y'),          # left, side by side by the side keys
+           (50.0, 70.0, 'y'), (44.0, 89.0, 'y')]          # right, by the side keys and toward the top
+WINDOW_R = 0.7                                            # the springs' windows' plan corners
 
 
 def tht_pads():
@@ -68,6 +76,11 @@ def outline():
     x1 = P.POCKET_X1 - EDGE_CLR
     y1 = P.POCKET_Y1 - EDGE_CLR
     plate = rbox(x0, x1, Y_BOTTOM, y1, P.MID_REAR, P.DISP_REAR, 0.8)
+    n = P.SNAP['notch']                  # the bottom corners, rounded from the bottom edge into the notched side edge
+    for xe, s in ((x0, 1), (x1, -1)):
+        cx, cy = xe + s * (n + CORNER_R), Y_BOTTOM + CORNER_R
+        corner = box(min(xe - s, cx), max(xe - s, cx), Y_BOTTOM - 1, cy, P.MID_REAR - 1, P.DISP_REAR + 1)
+        plate = plate.cut(corner.cut(zcyl(cx, cy, P.MID_REAR - 2, P.DISP_REAR + 2, 2 * CORNER_R)))
     u = usb()
     # the wall above the USB port is kept solid higher up (tub.usb_features' block); step the plate edge in there
     ow = P.OVERMOLD[0] + 2 * P.OVERMOLD_CLR
@@ -76,14 +89,46 @@ def outline():
 
 
 def spring(cx, cy, axis):
-    """Window through the plate with a bridge strip across it and a nub on the PCB side."""
+    """Window through the plate with a bridge strip across it and a ridge on the PCB side."""
     L, W = SPRING_L, SPRING_W
     wx, wy = (L, W + 2 * SPRING_SLOT) if axis == 'x' else (W + 2 * SPRING_SLOT, L)
-    window = box(cx - wx / 2, cx + wx / 2, cy - wy / 2, cy + wy / 2, P.MID_REAR - 1, P.DISP_REAR + 1)
+    window = rbox(cx - wx / 2, cx + wx / 2, cy - wy / 2, cy + wy / 2, P.MID_REAR - 1, P.DISP_REAR + 1, WINDOW_R)
     sx, sy = (L + 1.0, W) if axis == 'x' else (W, L + 1.0)      # ends overlap the plate 0.5 mm
     strip = box(cx - sx / 2, cx + sx / 2, cy - sy / 2, cy + sy / 2, P.MID_REAR, P.MID_REAR + SPRING_T)
-    nub = zcyl(cx, cy, P.MID_REAR - NUB_H, P.MID_REAR + 0.01, NUB_D)
-    return window, strip.union(nub)
+    c = cx if axis == 'x' else cy                              # the ridge: a trapezoid along the strip, as wide as it
+    b, a = RIDGE[0] / 2, RIDGE[1] / 2
+    z0, z1 = P.MID_REAR - NUB_H, P.MID_REAR
+    side = [(c - b, z1 + 0.01), (c + b, z1 + 0.01), (c + b, z1), (c + a, z0), (c - a, z0), (c - b, z1)]
+    ridge = xz_prism(side, cy - W / 2, cy + W / 2) if axis == 'x' else yz_prism(side, cx - W / 2, cx + W / 2)
+    return window, strip.union(ridge)
+
+
+def plan_outline():
+    """The plate's plan (shapely), as midplate_look lays its openings out in it."""
+    x0, x1 = P.POCKET_X0 + EDGE_CLR, P.POCKET_X1 - EDGE_CLR
+    y1 = P.POCKET_Y1 - EDGE_CLR
+    r = 2.5
+    plan = sg.box(x0, Y_BOTTOM, x1, y1).buffer(-r, quad_segs=24).buffer(r, quad_segs=24)
+    ow = P.OVERMOLD[0] + 2 * P.OVERMOLD_CLR
+    yc = usb()['yc']
+    return plan.difference(sg.box(60.35, yc - ow / 2 - 1.0, x1 + 1, yc + ow / 2 + 1.0))
+
+
+def look_openings():
+    """[shapely Polygon]: the bays over the leads and the arced windows (midplate_look.openings) for this plate."""
+    fps = hw.footprints()
+    wins = [sg.box(a, c, b, d).buffer(-WINDOW_R, quad_segs=24).buffer(WINDOW_R, quad_segs=24)
+            for a, b, c, d in spring_windows()]
+    return midplate_look.openings(plan_outline(), SPRINGS, wins, SPRING_L,
+                                  [tuple(fps[r]['cad']) for r in P.SNAP_POSTS], tuple(fps['H6']['cad']))
+
+
+def plan_prism(poly, z0, z1):
+    """A shapely polygon (its holes too) extruded from z0 to z1."""
+    def wire(ring):
+        return cq.Wire.makePolygon([cq.Vector(x, y, z0) for x, y in list(ring.coords)[:-1]], close=True)
+    face = cq.Face.makeFromWires(wire(poly.exterior), [wire(r) for r in poly.interiors])
+    return cq.Workplane('XY').add(cq.Solid.extrudeLinear(face, cq.Vector(0, 0, z1 - z0)))
 
 
 def battery_bay():
@@ -320,6 +365,8 @@ def build():
     dc, da, _ = detents()
     for c in latch_notches() + dc:
         plate = plate.cut(c)
+    for poly in look_openings():                # the bays over the leads and the arced windows
+        plate = plate.cut(plan_prism(poly, P.MID_REAR - 1, P.DISP_REAR + 1))
     adds = list(da)
     for cx, cy, ax in SPRINGS:
         w, s = spring(cx, cy, ax)

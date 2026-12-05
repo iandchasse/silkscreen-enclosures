@@ -328,8 +328,10 @@ def later_moves(shapes, step=0.25, travel=10.0, min_vol=1e-3):
                 rep['pcba_in'][f'{name} x {fname}'] = {'mm3': round(worst[0], 4), 'at_mm_below_seat': worst[1]}
     # Rev H: the board itself past the midplate's battery bay, whose rails and cleats stand up
     # through the board's notch within 0.3 mm of its edge (the snap posts, which pass through the
-    # holes by design, are outside this crop)
-    bay = shapes['midplate'].val().intersect(box(-2.0, 45.0, 79.0, 112.0, -6.0, 3.0).val())
+    # holes by design, are outside this crop). The crop ends 3.2 past the cell, 1.7 past the bay's
+    # outermost cleat (x 45 until 2026-12-04, when a spring moved to x 44: its ridge's preload on
+    # the board is the design, interference.json's midplate x PCB, and not a bay contact)
+    bay = shapes['midplate'].val().intersect(box(-2.0, P.BATT['x'][1] + 3.2, 79.0, 112.0, -6.0, 3.0).val())
     worst = (0.0, None)
     for i in range(1, n + 1):
         v = hwsol['PCB'].moved(cq.Location(cq.Vector(0, 0, -i * step))).intersect(bay).Volume()

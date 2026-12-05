@@ -582,6 +582,8 @@ def readback(name, gcode):
             out.append(box_check(layers, fr, f'lip C still open {s:+d}!', (*sorted((s * 3.8, s * 4.0)), -2.2, -1.7, -1.0, -0.3), 'absent'))
     if name in ('lid', 'midplate'):
         out += latch_readback(name, layers, fr)
+    if name == 'midplate':
+        out += spring_bridges(layers, fr)
     return out
 
 
@@ -637,6 +639,77 @@ def latch_readback(name, layers, fr):
         for wall, y0, y1 in notches:
             for _, _, ya in midplate.detent_holds(wall, y0, y1):
                 out.append(detent_join(layers, fr, wall, y1, ya))
+    return out
+
+
+BRIDGE_CROSSINGS = 6            # beads that must reach across a spring's window in its first layer (a 3.0 strip lays 7)
+BRIDGE_STRAIGHT = 0.25          # a bead over air may wander this far across the strip and still be a bridge
+
+
+def spring_bridges(layers, fr, springs=None, L=None, W=None, slot=None, z_strip=None):
+    """The midplate's springs as laid (2026-12-04): each strip's first layer, which has nothing under it but its two
+    ends, must be plain bridges. Every run of bead over air in the spring's window runs straight along the strip and has
+    support under the bead both before and after it: no curve round a lead hole, no turn and no end in mid-air. And
+    at least BRIDGE_CROSSINGS of the runs reach across the window. One row per spring. (The plate before, with lead
+    holes cut into three strips and the two left ones run into one, FAILs on all but its bottom pair.)"""
+    from shapely.geometry import LineString, Point, box as sbox
+    from shapely.ops import unary_union
+    from shapely.prepared import prep
+    import midplate
+    springs = midplate.SPRINGS if springs is None else springs
+    L = midplate.SPRING_L if L is None else L
+    W = midplate.SPRING_W if W is None else W
+    slot = midplate.SPRING_SLOT if slot is None else slot
+    z_strip = (P.MID_REAR, P.MID_REAR + midplate.SPRING_T) if z_strip is None else z_strip
+    out = []
+    for cx, cy, ax in springs:
+        hx, hy = (L / 2, W / 2 + slot) if ax == 'x' else (W / 2 + slot, L / 2)
+        lo, hi = fr.box((cx - hx, cx + hx, cy - hy, cy + hy, *z_strip))
+        zs = _layers_through(layers, lo[2], hi[2])
+        first = zs[0]
+        below = max(z for z in layers if z < first - 1e-6)
+        win = sbox(lo[0] + 0.02, lo[1] + 0.02, hi[0] - 0.02, hi[1] - 0.02)
+        near = win.buffer(2.0)
+        held = prep(unary_union([LineString([s[:2], s[2:4]]).buffer(HALF_W + 0.03) for s in layers[below]
+                                 if near.intersects(LineString([s[:2], s[2:4]]))]))
+        along = 0 if ax == 'x' else 1                         # G-code X and Y are the device's, mirrored or not
+        paths, last = [], None
+        for s in layers[first]:
+            if not near.intersects(LineString([s[:2], s[2:4]])):
+                last = None
+                continue
+            if last is None or abs(s[0] - last[0]) > 1e-3 or abs(s[1] - last[1]) > 1e-3:
+                paths.append([])
+            n = max(1, int(((s[2] - s[0]) ** 2 + (s[3] - s[1]) ** 2) ** 0.5 / 0.1))
+            paths[-1] += [(s[0] + (s[2] - s[0]) * i / n, s[1] + (s[3] - s[1]) * i / n) for i in range(0 if not paths[-1] else 1, n + 1)]
+            last = (s[2], s[3])
+        crossings, bad = 0, []
+        for path in paths:
+            air = [win.contains(Point(q)) and not held.contains(Point(q)) for q in path]
+            i = 0
+            while i < len(path):
+                if not air[i]:
+                    i += 1
+                    continue
+                j = i
+                while j + 1 < len(path) and air[j + 1]:
+                    j += 1
+                run = path[i:j + 1]
+                length = sum(((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5 for a, b in zip(run, run[1:]))
+                if length > 0.5:
+                    across = [q[1 - along] for q in run]
+                    span = max(q[along] for q in run) - min(q[along] for q in run)
+                    why = ([f'wanders {max(across) - min(across):.2f} across'] if max(across) - min(across) > BRIDGE_STRAIGHT else []) \
+                        + (['starts in air'] if i == 0 else []) + (['ends in air'] if j == len(path) - 1 else [])
+                    if why:
+                        bad.append({'at': [round(v, 2) for v in run[len(run) // 2]], 'length': round(length, 2), 'why': why})
+                    elif span >= L - 1.0:
+                        crossings += 1
+                i = j + 1
+        ok = not bad and crossings >= BRIDGE_CROSSINGS
+        out.append({'what': f'midplate spring ({cx:g}, {cy:g}) first layer is plain bridges: {crossings} straight beads across '
+                            f'(>= {BRIDGE_CROSSINGS}), {len(bad)} runs over air that curve, turn or end there (0)',
+                    'expect': 'bridges', 'layer_z': first, 'crossings': crossings, 'bad': bad[:6], 'bad_runs': len(bad), 'ok': bool(ok)})
     return out
 
 

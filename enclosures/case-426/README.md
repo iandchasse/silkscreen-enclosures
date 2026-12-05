@@ -2218,15 +2218,24 @@ Rev L replaced Rev K's rocker keys with a bell crank and a sliding key: see [Bot
 
 ### 5.8 Midplate: screen springs, board capture, battery slot, stack detents
 
-`src/midplate.py`. The midplate is a flat 1 mm plate between the screen and the board, cut clear of
-every lead. It backs the whole glass, so neither touches nor the battery load it through a point.
+`src/midplate.py`. The midplate is a flat 1 mm plate between the screen and the board. It backs the glass
+from y 9.6 up (7.6 until 2026-12-04: the 2.0 gives the screen's ribbons more room under the glass).
 
+- **Openings (2026-12-04, `src/midplate_look.py`):** a rounded bay over each group of through-hole leads, and
+  between them windows divided by ribs in arcs spreading from the H6 pin. A rim, the battery's ground, a boss
+  round each pin and the plate at both ends of every spring stay solid. Every lead hole is still cut (0.5 clear)
+  whatever a bay misses, so a board that moves a part needs its bay moved.
 - **Screen springs:**
-  - Six bridge springs (seven until 2026-10-24; 0.4 mm strips across windows in the plate) have nubs that rest on the
-    board and push the plate, and so the glass, against the bezel lip.
+  - Six bridge springs, each a straight 14 x 3 x 0.4 strip across a window, with a ridge across it (2.4 along the
+    strip at its root, 1.2 at its tip, 0.75 tall) that rests on the board and pushes the plate, and so the glass,
+    against the bezel lip. The ridge replaced a round nub (d2.2) on 2026-12-04 and leaves a spring about as stiff
+    (beam model).
   - They take up the panel's ±0.2 mm: 0.15 mm of deflection with a thin panel, 0.55 with a thick
-    one, out of 0.6 available. That gives 0.5 N to 1.85 N per spring, and no gap in front of the glass.
-  - The two beside SW5 and SW10 also press the board down where the side buttons need it.
+    one, out of 0.6 available. That gives 0.5 N to 1.85 N per spring (the strip alone), and no gap in front of the glass.
+  - Every strip is whole and stands on its own, so its first layer is plain bridges (`slice_check.spring_bridges`
+    reads that from the G-code). Before, lead holes bit into three strips and the two left ones ran into one, and
+    those laid curves in mid-air.
+  - Two stand beside the right side keys, two on the left, and press the board down where the side buttons need it.
 - **Board location:**
   - The midplate carries plain pins through H1, H2 and H6, a triangle that spans the board (since 2026-10-23; before,
     two-finger snap posts with a barb that clipped the board on). Each is a Ø1.90 pin in the 2.2 mm hole, its tip
