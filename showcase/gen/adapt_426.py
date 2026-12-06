@@ -1006,7 +1006,7 @@ def child(b, out):
                     'screw_len': P.SCREW_L, 'pilot': P.M2_PILOT,
                     **({} if CL else {'gate': {'web': P.GATE['web'], 'flange': P.GATE['flange'], 'top_clr': P.GATE['top_clr'],
                                                'pull_d': P.GATE['pull_d'], 'stop_x': round(P.ROD_STOP_X0, 3)}}),
-                    'board_snap': mech.get('board_snap')},
+                    'board_snap': {**mech.get('board_snap', {}), 'geom': P.BOARD_SNAP}},   # closing.js reads geom.tip of the pin
         'edges': {'edges': {'front_r': P.FRONT_EDGE_R, 'back_r': P.BACK_EDGE_R, 'seam_chamfer': P.SEAM_CHAMFER,
                             'key_chamfer': P.KEY_EDGE_CHAMFER, 'window_bevel': P.WINDOW_FACE_W},
                   'logo': {'polys': L.rings(lg, 2), 'bounds': [round(v, 2) for v in lg.bounds], 'on': 'back', 'depth': P.LOGO_BACK_WORDMARK['depth'],

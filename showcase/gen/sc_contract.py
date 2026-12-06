@@ -366,8 +366,12 @@ def download_groups(size):
 # it models-426.js would be about 16.3 MB).
 # 2026-10-23: the logo inlays (the optional two-colour logo, print/*/lid-inlay-*, lid-chinless-inlay-*) are not listed: whether the
 # site offers the two-colour files is Ian's later call.
-ZIP_NOT_SHOWN = {'426': ('tub-chinless.step', 'lid-chinless.step', 'tub-light-strip-chinless.step', 'lid-inlay-', 'lid-chinless-inlay-'),
-                 '368': ('lid-inlay-',)}
+# 2026-12-06: the same for the front lines' bodies (the optional engraved / coloured chin lines, 2026-11-06: print/4.26/
+# tub-front-lines.stl and tub-front-lines-chinless.stl, print/3.68/tub-front-lines.stl): another optional colour switch, and
+# whether the site offers it is Ian's call too. The covers are in print/cover/, which neither adapter reads.
+ZIP_NOT_SHOWN = {'426': ('tub-chinless.step', 'lid-chinless.step', 'tub-light-strip-chinless.step', 'lid-inlay-', 'lid-chinless-inlay-',
+                         'tub-front-lines'),
+                 '368': ('lid-inlay-', 'tub-front-lines')}
 # a shared file may carry skip_builds [B]: a build that does not use it (the chinless cases have their own lid and no
 # keys, cranks, gate or rod), so the files card's "only this build" download leaves it out. A file in a build's group
 # lists that build first and may list others that print it too (lid-chinless: ['cl', 'lc']).

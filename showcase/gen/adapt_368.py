@@ -1117,7 +1117,7 @@ def cards_block(B, M, K):
                     'screw_list': sl, 'pinned': ['H3', 'H4'], 'pin_d': P.H34_PIN['d'],
                     'gate': {'web': P.GATE['web'], 'flange': P.GATE['flange'], 'top_clr': P.GATE['top_clr'],
                              'pull_d': P.GATE['pull_d'], 'stop_x': r3(P.ROD_STOP_X0)},
-                    'board_snap': mech['board_snap'],
+                    'board_snap': {**mech['board_snap'], 'geom': P.BOARD_SNAP},   # closing.js reads geom.tip of the pin
                     'seat_z': {s['id']: s['seat_z'] for s in sl},
                     'cb_depth': {'bottom': P.M2_CB_DEPTH['corner'], 'top': P.M2_CB_DEPTH['top']},
                     'screw_len': P.SCREW_L, 'pilot': P.M2_PILOT,
