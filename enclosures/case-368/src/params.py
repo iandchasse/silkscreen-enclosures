@@ -664,6 +664,26 @@ TONGUE_RUNS = {'left': [(-5.2, 91.9)], 'right': [(-5.2, 34.25), (48.35, 87.4)], 
 # board's chain says the same: the lid's posts print to -0.035 and the tub's bosses' faces to 1.67, with a 1.6 board
 # between. (The 4.26's lid sits 0.10 behind CAD instead.) slice_check reads it back (asprinted.home).
 LID_HOME_DZ = round((Z_FRONT - printed_top(Z_FRONT - SEAM)) - (Z_BACK + printed_top(SEAM - Z_BACK)), 3)   # 0.105
+# ---- reset pinhole ------------------------------------------------------------------------
+# 2026-12-05, one hole for both reset switches (the 4.26's change, same wall and board). SW11 on boards 1.0 to 1.03 is a
+# through-hole right-angle switch (the frozen Rev 1.0 copy: nub z -3.459..-1.959, face x 56.435); Rev 1.04's is a
+# surface-mount ALPS SKRTLAE010 (a Ø2 plunger, axis 1.7 above its mounting face: z -2.785..-0.785, face x 56.485). The
+# hole's axis sits between them (was the older nub's, -2.709), and the lid's guide carries the hole's 1.2 on to the
+# switches as a closed channel, so a pin can tip neither past the older button nor up into the older boards' 1206 LED
+# (D2). slice_check reads it back (asprinted.reset_pin).
+RESET_HOLE_Z = -2.33                      # the hole's axis, in the tub's frame: -2.93..-1.73, whole layers from the face
+RESET_HOLE_D = 1.2
+RESET_ROOF = 0.4                          # over the guide's channel,
+RESET_ROOF_LED = 0.2                      # but one layer where it runs under D2, up to x RESET_LED_X1
+RESET_LED_X1 = 59.75
+# the read-back's numbers
+RESET_BUTTONS = {'board 1.0-1.03': dict(face=56.435, z=(-3.459, -1.959)),
+                 'board 1.04': dict(face=56.485, z=(-2.785, -0.785))}
+RESET_LED = (57.76, 59.36, 28.31, 31.51, -1.185)   # the older boards' D2: x0, x1, y0, y1, its face toward the lid
+RESET_BOARD_DZ = (0.0, 0.07, 0.105)       # where the board's rear face may rest, from CAD (CAD to the lid's home)
+RESET_PINS = (0.7, 0.8, 0.9, 1.0)         # straight pins: paper clip and SIM tool sizes
+RESET_MIN_ON = 0.35                       # at least this share of a pin's width on either button, at its worst angle
+RESET_LED_MIN = 0.18                      # the roof's least gap to D2 as printed, the board at its lowest
 # 2026-10-20, the long sides (Ian chose the invisible change first): at H3/H4 the board was clamped line to line
 # (tub bosses 1.67, lid posts 0.07 at home: 1.600 for a 1.600 board), 8.25 above the bottom screws with no screw in it,
 # so any extra board thickness levered the lid open along its long sides. The bosses' faces now stand H34_FLOAT (two

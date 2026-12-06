@@ -425,9 +425,12 @@ def usb_features():
 
 
 def reset_hole():
-    rx, ry, rz = hw.switch_plunger(hw.RESET)['face']
-    hole = xcyl(LOW_X1 - 0.5, P.X1 + 1, ry, rz, 1.2)
-    sink = cq.Workplane(obj=cq.Solid.makeCone(0.6, 1.1, 0.5, cq.Vector(P.X1 - 0.5, ry, rz), cq.Vector(1, 0, 0)))
+    """The reset pinhole through the right wall, countersunk outside: one for both boards' reset switches
+    (params, reset pinhole). Its Y comes from the board's switch; its height sits between the two buttons."""
+    _, ry, _ = hw.switch_plunger(hw.RESET)['face']
+    rz, d = P.RESET_HOLE_Z, P.RESET_HOLE_D
+    hole = xcyl(LOW_X1 - 0.5, P.X1 + 1, ry, rz, d)
+    sink = cq.Workplane(obj=cq.Solid.makeCone(d / 2, 1.1, 0.5, cq.Vector(P.X1 - 0.5, ry, rz), cq.Vector(1, 0, 0)))
     return hole.union(sink).union(xcyl(P.X1 - 0.01, P.X1 + 1, ry, rz, 2.2))
 
 

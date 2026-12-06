@@ -1632,15 +1632,26 @@ def as_printed(report):
     import bayread
     bay = bayread.run(L, h['dz'])
     usb = usb_fit(report, h['dz'], posts)
+    reset = reset_pin(report, h['dz'])
     # the 2026-10-23 changes as laid (community.py): the pins on H2 / H6, the back wordmark open, the chin plain
     import community
     comm = [community.pins_laid(device_layers('midplate', report['midplate'], ends='round')),
             community.logo_laid(L['lid'], P.LOGO_BACK_WORDMARK, 'lid back wordmark', engraved=True),
             community.logo_laid(L['tub'], P.LOGO_CHIN, "tub chin (the old wordmark's place)", engraved=False, bed_high=True)]
     ok = bool(h['dz'] is not None and all(s['ok'] for s in screws) and ov['ok'] and all(l['ok'] for l in latches)
-              and bay['ok'] and board['ok'] and usb['ok'] and all(c['ok'] for c in comm))
+              and bay['ok'] and board['ok'] and usb['ok'] and reset['ok'] and all(c['ok'] for c in comm))
     return {'ok': ok, 'home': h, 'screws': screws, 'board': board, 'overlap': ov, 'latches': latches, 'bay': bay,
-            'usb': usb, 'community': comm, 'expected_home_dz': P.LID_HOME_DZ}
+            'usb': usb, 'reset': reset, 'community': comm, 'expected_home_dz': P.LID_HOME_DZ}
+
+
+def reset_pin(report, dz):
+    """The reset pinhole as printed (asprinted.reset_pin, 2026-12-05): straight pins through the tub's hole and the lid's
+    guide (at home) onto the reset button of boards 1.0-1.03 and of 1.04."""
+    import asprinted as A
+    import params as P
+    R = {k: device_layers(k, report[k], ends='round') for k in ('lid', 'tub')}
+    return A.reset_pin(R['lid'], R['tub'], dz, hw.switch_plunger(hw.RESET)['face'][1], P.RESET_HOLE_Z, P.RESET_BUTTONS,
+                       P.RESET_LED, P.RESET_BOARD_DZ, P.RESET_PINS, P.RESET_MIN_ON, P.RESET_LED_MIN)
 
 
 def usb_fit(report, dz, posts):

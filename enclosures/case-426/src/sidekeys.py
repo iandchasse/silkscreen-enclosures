@@ -154,7 +154,7 @@ def pad(t):
 
 
 def nub(t):
-    """From the bar's inner face to TAB_GAP_SIDE off the plunger. Flat tip over NUB['z'], a lead at its top
+    """From the bar's inner face to TAB_GAP_SIDE off the plunger (body.side_tabs: which board's). Flat tip over NUB['z'], a lead at its top
     edge, and a 45-degree gusset under it back to the bar - the lid prints it from the bottom up, so the
     underside cannot be flat. The gusset is also the lead-in that walks the nub past the plunger as the
     lid goes on."""

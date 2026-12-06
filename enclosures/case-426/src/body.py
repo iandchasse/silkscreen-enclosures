@@ -56,9 +56,11 @@ def side_tabs(roots=None):
 
     The key's bar replaces the outer TAB_T of the SIDE_WALL. Its nub stops TAB_GAP_SIDE[side] from the
     plunger: 0.15 on the right, where a press lets the board back off 0.10 further (test 1), 0.25 on
-    the left. Behind the void stands the inner sliver (in the tub) and the lid's own wall (below the
-    parting line), whose outer face ('stop') the bar bottoms on after TAB_VOID - the left keys' gap plus
-    the switch's own maximum travel - so the case, not the switch, takes an over-press."""
+    the left. The plunger is the Rev 1.0 copy's, except for the keys in SIDE_NUB_REV103, drawn for where
+    Rev 1.03 puts it. Behind the void stands the inner sliver (in the tub) and the lid's own wall (below
+    the parting line), whose outer face ('stop') the bar bottoms on after TAB_VOID - the left keys' gap
+    plus the switch's own maximum travel - so the case, not the switch, takes an over-press (not on a
+    Rev 1.0 board under a nub drawn for Rev 1.03: there the switch's own stop comes first)."""
     out = []
     for ref, y_root in (P.TAB_ROOTS if roots is None else roots).items():
         sp = hw.switch_plunger(ref)
@@ -66,7 +68,9 @@ def side_tabs(roots=None):
         side = 1 if sp['axis'][0] > 0 else -1
         inner = P.X1 - P.TAB_T if side > 0 else P.X0 + P.TAB_T
         stop = P.POCKET_X1 + P.SLIVER if side > 0 else P.POCKET_X0 - P.SLIVER
-        nub_to = fx + side * P.TAB_GAP_SIDE[side]
+        move = P.SIDE_REV103.get(ref, 0.0)               # the plunger further out on Rev 1.03 than in the copy
+        nub_to = fx + side * (P.TAB_GAP_SIDE[side] + (move if ref in P.SIDE_NUB_REV103 else 0.0))
+        to_copy = side * (nub_to - fx)                   # nub to the copy's plunger; below 0 it rests on it
         half = P.TAB_PAD_LENS.get(ref, P.TAB_PAD_LEN) / 2
         away = 1 if y_root < fy else -1                  # direction from the root toward the free end
         y_free = fy + away * (half + P.TAB_FREE_BEYOND)
@@ -75,9 +79,17 @@ def side_tabs(roots=None):
         out.append({'ref': ref, 'side': side, 'away': away, 'face': (fx, fy, fz), 'inner': inner, 'stop': stop,
                     'y_root': y_root, 'y_free': y_free, 'pad_y': (fy - half, fy + half),
                     'nub_to': nub_to, 'nub_w': nw, 'nub_y': (fy - nw / 2, fy + nw / 2),
-                    'gap': round(abs(nub_to - fx), 4), 'travel_to_stop': round(abs(inner - stop), 4),
+                    'gap': round(P.TAB_GAP_SIDE[side], 4),     # to the plunger the nub is drawn for
+                    'gaps': {'1.0': round(to_copy, 4), '1.03': round(to_copy - move, 4)},        # to each board's
+                    'travel_to_stop': round(abs(inner - stop), 4),
                     'flex_root': y_root, 'y_block': y_block, 'body_y': (sp['body'][2], sp['body'][3])})
     return out
+
+
+def switch_rev103(ref):
+    """A side switch of P.SIDE_REV103 where Rev 1.03 / 1.04 put it: the frozen copy's solid, moved in X."""
+    side = 1 if hw.switch_plunger(ref)['axis'][0] > 0 else -1
+    return hw.solids()[ref].moved(cq.Location(cq.Vector(side * P.SIDE_REV103[ref], 0, 0)))
 
 
 def tab_window(t):

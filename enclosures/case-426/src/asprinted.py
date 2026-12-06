@@ -39,6 +39,13 @@ any makes slice_check exit 1.
             FAIL otherwise. The corners (r 1.0 and a full stadium) are printed, not graded: a real plug's corner lies
             between. (main 7e4544c: the Rev 1.02 plug is 0.07 into the board-side edge in both cases, FAIL.)
 
+  reset     (2026-12-05) the reset pinhole as printed, one hole for both reset switches: the tub's bore and the lid's
+            guide (the lid at home) sectioned along the pin's way, and every straight pin of RESET_PINS tried at every
+            angle they let through. FAIL if the guide is open over the pin, if a pin has no way in or cannot go in
+            level, if at its worst angle less than RESET_MIN_ON of its width lands on the 1.0-1.03 boards' button or
+            on the 1.04 board's, or if the lid comes within RESET_LED_MIN of the older boards' LED. (main 658f955:
+            the guide is open and a 0.7 pin can miss either button, FAIL.)
+
 The checks take each part as a list of layers [(zc, polygon)] in the CAD frame (slice_check.device_layers), so they
 can be fed any slice (the 4.26's too: the screws and the latches need only its frames and its params' numbers). The
 4.26 has the same module (case-426/src/asprinted.py, kept identical to this one): its slice_check reads the home and
@@ -394,6 +401,120 @@ def usb_fit(lid, tub, dz, board_dz, yc, mouth_x, x_face, sockets, plug=USB_PLUG_
             'plug': list(plug), 'board_dz': board_dz, 'lid_dz': dz}
 
 
+RESET_TUB_X = (61.6, 62.2, 62.8, 63.4)             # sections through the wall's bore, short of the countersink
+RESET_LID_X = (57.15, 58.0, 59.0, 60.0, 61.15)      # sections through the lid's pin guide
+
+
+def _open_half(layers, shift, x, y, zz):
+    """At each height in zz: how far the section at X = x is open to both sides of y in these layers, shifted up by
+    shift (0 where there is material at y; 3.0 where there is none within 3)."""
+    out = np.full(len(zz), 3.0)
+    for z, g in layers:
+        m = (zz >= z + shift - LAYER / 2) & (zz < z + shift + LAYER / 2)
+        if not m.any() or g.is_empty:
+            continue
+        half = 3.0
+        for a, b in _wall_runs(g, (x, y - 3.0), (x, y + 3.0)):
+            if a <= 3.0 <= b:
+                half = 0.0
+                break
+            half = min(half, a - 3.0 if a > 3.0 else 3.0 - b)
+        out[m] = np.minimum(out[m], half)
+    return out
+
+
+def reset_pin(lid, tub, dz, yc, hole_z, buttons, led, board_dz, pins, min_on, led_min):
+    """The reset pinhole as printed (module docstring, `reset`). lid / tub: device_layers (CAD frame, ends 'round');
+    dz: the lid's home; yc: the pin's Y (the switch's); hole_z: the hole's drawn axis; buttons: {name: {face, z}} in
+    the CAD frame; led: (x0, x1, y0, y1, face toward the lid) of the older boards' D2; board_dz: where the board's rear
+    face may rest, from CAD; pins: diameters; min_on: the least share of a pin's width on a button; led_min: the lid's
+    least gap to D2."""
+    if dz is None:
+        return {'ok': False, 'fails': ['no lid home'], 'rows': []}
+    zz = np.arange(hole_z - 1.8, hole_z + 1.8, 0.005) + 0.0025
+    sections = {}
+    for x in RESET_TUB_X + RESET_LID_X:
+        sections[x] = np.minimum(_open_half(lid, dz, x, yc, zz), _open_half(tub, 0.0, x, yc, zz))
+
+    def channel(x):
+        """The open run round the hole's axis at X = x: (floor, ceiling, half width at the axis)."""
+        h = sections[x]
+        i = int(np.argmin(np.abs(zz - hole_z)))
+        if h[i] <= 0.05:
+            return None
+        a = b = i
+        while a > 0 and h[a - 1] > 0.05:
+            a -= 1
+        while b < len(zz) - 1 and h[b + 1] > 0.05:
+            b += 1
+        return (round(float(zz[a]) - 0.0025, 2), round(float(zz[b]) + 0.0025, 2), round(float(h[i]), 3))
+
+    laid = {f'x {x:g}': channel(x) for x in (62.2, 59.0, 60.0)}
+    fails = []
+    for x in (59.0, 60.0):
+        c = channel(x)
+        if c is None or c[1] > hole_z + 1.0:
+            fails.append(f'the lid\'s guide is not closed over the pin at x {x:g} ({c})')
+    centres = np.arange(hole_z - 1.0, hole_z + 1.0 + 1e-9, 0.01)
+    za, zb = np.meshgrid(centres, centres, indexing='ij')           # the axis at the bore's outer end and the guide's inner
+    x_a, x_b = RESET_TUB_X[-1], RESET_LID_X[0]
+    rows = []
+    for d in pins:
+        r = d / 2
+        ok = np.ones(za.shape, bool)
+        for x, half in sections.items():
+            fits = np.zeros(len(centres), bool)
+            for k, c in enumerate(centres):
+                m = (zz > c - r) & (zz < c + r)
+                fits[k] = bool(np.all(half[m] >= np.sqrt(np.maximum(r * r - (zz[m] - c) ** 2, 0.0)) - 0.005))
+            z = zb + (za - zb) * (x - x_b) / (x_a - x_b)
+            k = np.clip(np.rint((z - centres[0]) / 0.01).astype(int), 0, len(centres) - 1)
+            ok &= fits[k] & (z >= centres[0] - 0.005) & (z <= centres[-1] + 0.005)
+        row = {'pin': d, 'paths': int(ok.sum()), 'level': bool(np.any(ok & (np.abs(za - zb) < 0.005))), 'on': {}}
+        if not ok.any():
+            fails.append(f'a {d} pin has no way through')
+            rows.append(row)
+            continue
+        for name, bt in buttons.items():
+            zf = (zb + (za - zb) * (bt['face'] - x_b) / (x_a - x_b))[ok]
+            worst = 1.0
+            for bd in board_dz:
+                lo, hi = bt['z'][0] + bd, bt['z'][1] + bd
+                for c in (float(zf.min()), float(zf.max())):
+                    worst = min(worst, max(0.0, min(c + r, hi) - max(c - r, lo)) / d)
+            row['on'][name] = round(worst, 3)
+            if worst < min_on - 1e-9:
+                fails.append(f'a {d} pin can put only {100 * worst:.0f} % of its width on the {name} button '
+                             f'(need {100 * min_on:.0f} %)')
+        if not row['level']:
+            fails.append(f'a {d} pin cannot go in level')
+        rows.append(row)
+    # the lid's material under the older boards' LED, as printed, against the board at its lowest
+    from shapely.geometry import box as sbox
+    foot = sbox(led[0], led[2], led[1], led[3])
+    low = led[4] + min(board_dz)
+    tops = [z + dz + LAYER / 2 for z, g in lid if z + dz - LAYER / 2 < -0.5 and g.intersection(foot).area > OVERLAP_MM2]
+    gap = round(low - max(tops), 3) if tops else None
+    if gap is None or gap < led_min - 1e-9:
+        fails.append(f'the lid comes {gap} under the older boards\' LED (need {led_min})')
+    return {'rows': rows, 'led_gap': gap, 'laid': laid, 'min_on': min_on, 'hole_z': hole_z, 'ok': not fails, 'fails': fails}
+
+
+def show_reset(q):
+    """The reset pinhole read-back (reset_pin) in slice_check's style."""
+    if not q.get('rows'):
+        print(f"  reset pinhole as printed: FAIL {q.get('fails')}")
+        return
+    print('  reset pinhole as printed: open channel (floor, ceiling, half width) ' +
+          ', '.join(f'{k} {v}' for k, v in q['laid'].items()) + f"; lid to the older boards' LED {q['led_gap']}")
+    for row in q['rows']:
+        on = ', '.join(f'{k} {100 * v:.0f} %' for k, v in row['on'].items()) or '-'
+        print(f"    pin {row['pin']:g}: {'goes in level' if row['level'] else 'cannot go in level'}; least of its width on "
+              f"a button at its worst angle: {on}")
+    print(f"  as printed, a reset pin lands on both boards' buttons (>= {100 * q['min_on']:.0f} %) and stays off the LED: "
+          f"{'PASS' if q['ok'] else 'FAIL ' + '; '.join(q['fails'][:6])}")
+
+
 def show(r):
     """Print the read-backs (slice_check's report style); r may hold only some of them (the 4.26 reads the home and
     the screws)."""
@@ -443,6 +564,8 @@ def show(r):
         print(f"  as printed, {c['what']}: {'PASS' if c['ok'] else 'FAIL'}")
     if 'usb' in r:
         show_usb(r['usb'])
+    if 'reset' in r:
+        show_reset(r['reset'])
 
 
 def show_usb(u):

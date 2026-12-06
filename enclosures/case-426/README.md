@@ -887,6 +887,23 @@ springs' preload, 6.25 to 5.93 mm3), the midplate's overlap with the thick displ
 `community.json`, `bottom-keys.json`, every read-back of the lid, the home, the screws and `usb_fit` are unchanged (the top screw's
 laid hole diameter reads 2.387 or 2.388 in six builds, as a seam falls: noise).
 
+## One reset pinhole for both boards (2026-12-05)
+
+Rev 1.04 (a candidate, not yet made) swaps the reset button for a side-push ALPS SKRTLAE010. Its stem sits higher and
+only 0.05 mm nearer the wall than the old button's nub (face at x 56.485, z −2.79 to −0.79; the old one, Rev 1.0 to
+1.03: x 56.435, z −3.46 to −1.96). Through the old hole (z −2.71) over an open trough, a thin pin could miss one button
+or the other: read back from the old slices, the worst share of a pin's width on a button was 0 / 28 / 68 / 100 % for
+pins of 0.7 / 0.8 / 0.9 / 1.0 mm on the old switch and 4 / 18 / 28 / 53 % on the new one.
+
+- **The hole** moved up to centre z −2.4 (whole layers: −3.0 to −1.8), between the two buttons (`params.RESET_HOLE_Z`).
+- **The lid's guide is now closed:** floor and walls as before, plus a 0.4 mm roof (`RESET_ROOF`), thinned to one layer
+  under the old board's reset LED D2 (`RESET_ROOF_LED`), so a pin cannot tip up past a button or into the LED.
+- **As printed, read back** (`asprinted.reset_pin`, a row of every build's `slice_check`; the lid at its home): every pin
+  of 0.7 to 1.0 mm goes in level, and the least of its width on a button at its worst angle is 40 / 50 / 57 / 63 % on the
+  old switch and 62 / 68 / 73 / 77 % on the new one; the lid stays 0.215 mm off the LED. The check fails under 35 %, and
+  fails the old tub and lid.
+- Nothing else moved. Both the tub and the lid change; **nothing is printed yet**.
+
 ## Bottom keys (Rev L): bell crank and sliding key
 
 **Status, 2026-09-27: modelled and checked in both builds, with the fixes from two independent checks
@@ -1776,7 +1793,7 @@ All ten are APEM MJTP1117:
 | Ref | Role | Plunger face | Pushed |
 |---|---|---|---|
 | SW9, SW8, SW3, SW2 | bottom row, left to right | X 11.50 / 23.50 / 36.50 / 48.50, Y −1.92, Z −2.71 | +Y: they are right-angle parts pointing at the bottom edge |
-| SW1, SW4, SW10 | right side (SW10 is power) | X 60.92 / 60.97 / 61.19, Y 61.5 / 75.5 / 93.5, Z −2.71 | −X |
+| SW1, SW4, SW10 | right side (SW10 is power) | X 60.92 / 60.97 / 61.19, Y 61.5 / 75.5 / 93.5, Z −2.71 (Rev 1.03 / 1.04: SW1 60.97, SW10 60.97) | −X |
 | SW5, SW7 | left side | X −0.97, Y 61.5 / 75.5, Z −2.71 | +X |
 | SW11 | reset, right side | X 56.44, Y 30.23 | −X |
 
@@ -2061,7 +2078,7 @@ walls and floor. It carries:
 - **Two bridge springs** that press the battery lightly forward: about 0.8 N at the nominal pack,
   0.3–1.3 N across ±0.3 mm of pack thickness.
 - **USB-C:** the block that rises into the notch under the port hole.
-- **Reset:** the trough that guides the pin onto SW11.
+- **Reset:** a roofed guide that carries a pin from the tub's hole onto SW11, for both board versions (§5.10).
 - **Back:** the book icon, and three shallow grip grooves across the back's lower edge.
 - **Side keys:** the five side keys (§5.6).
 
@@ -2130,7 +2147,8 @@ with its top edge as the last layer. No layer of it is ever laid over air.
 - **Nub:**
   - 6.0 × 2.3 mm (SW10 5.0 wide), against the 2.88 × 1.50 plunger, with a 45° gusset under it.
   - It passes through a window in the sliver, and its rest gap to the plunger is 0.15 mm on the
-    right-hand keys (SW1, SW4, SW10) and 0.25 mm on SW5 and SW7 (`TAB_GAP_SIDE`; test 1, below).
+    right-hand keys (SW1, SW4, SW10) and 0.25 mm on SW5 and SW7 (`TAB_GAP_SIDE`; test 1, below). The power key's is
+    0.15 off the **Rev 1.03 / 1.04** plunger (`SIDE_NUB_REV103`; *One power key for both boards*, below).
   - The gusset's foot never goes below the lid's floor (z −5.5). Past the plunger the nub swings
     further than the relieved key face behind it; SW1's longer nub would otherwise catch the floor's
     edge about 0.1 mm before the stop.
@@ -2151,7 +2169,7 @@ this section holds for each key it keeps, which is the same part in every layout
 | SW5, SW7 | 15.5 | 2.08 | 3.07 | 1.57 | 0.71 |
 
 - The switch clicks after 0.40 mm of pad travel on the right-hand keys (SW1, SW4, SW10) and 0.50 mm on
-  SW5 and SW7.
+  SW5 and SW7 (the power key on a Rev 1.0 board: about 0.25, below).
 - In CAD the key bottoms at 0.69–0.70 mm, 0.3 mm past the click on the right-hand keys and 0.2 mm on
   the left.
 - The switch's plunger returns the key; nothing else needs a spring.
@@ -2189,6 +2207,18 @@ generic project 1.90 mm and 99.9 %. The square's press was a little firmer: k 0.
 0.44 -> 0.90 / 0.94 / 0.80 / 0.47 N/mm for SW1 / SW4 / SW10 / SW5 and SW7, the force
 at the pad's centre +0.01 to +0.02 N, the strain at the stop +0.04 to +0.05 points. Only the lid changed: `print/4.26/lid`
 and `lid-chinless`, 4 object models in the plate file, and the lid model in each of the 32 projects per printer.
+
+**One power key for both boards (2026-12-05; built, not printed).** Rev 1.03 moved SW10 0.2175 mm in from the board's
+edge (and SW1 0.045 mm out); Rev 1.04 keeps both. A lid drawn for the Rev 1.0 plunger leaves a Rev 1.03 board about
+0.18 mm of travel under the power key, short of the 0.25 its click needs. The key's nub is now 0.2175 mm longer, so it
+stops 0.15 off the Rev 1.03 plunger, and there it behaves as the old one did on Rev 1.0 (0.40 mm left typical, 0.375
+worst, rest gap at least 0.095). On a **Rev 1.0** board the nub rests on the button with the key bent out by up to
+0.12 mm: about 0.1 N (the model's 0.8 N/mm), under a tenth of the switch's click, so nothing is pressed. The pad
+stands about 0.1 to 0.16 mm further out there and the key clicks after about 0.25 mm of pad travel; a very hard press
+ends on the switch's own stop, not on the case's (the switch's datasheet could not be read for that stop's rating).
+`mechanics.side_key_reach` reads every key on both boards and fails the old nub on Rev 1.03; the build's
+interference and way-in checks run with the switches where each board puts them. Nothing else changed, and SW1 stays
+as drawn (0.105 mm of gap on Rev 1.03). The cases are still built from the frozen Rev 1.0 board copy.
 
 **Why the sides differ (test 1, 2026-09-29)**
 - In test 1, with a 0.25 mm gap on both sides, the three right-hand keys did not click; SW5 and SW7 did.
@@ -2338,7 +2368,8 @@ from y 9.6 up (7.6 until 2026-12-04: the 2.0 gives the screen's ribbons more roo
 ### 5.10 Reset, ribbons and J6
 
 - **Reset (SW11):** a 1.2 mm hole through the right wall, countersunk outside so a paperclip finds
-  it. A trough in the lid carries the pin the last few mm onto the plunger. There is nothing to wear.
+  it, its centre at z −2.4. A closed, roofed guide in the lid carries the pin the last few mm onto the
+  plunger, whichever switch the board has (*One reset pinhole for both boards*). There is nothing to wear.
 - **Ribbons:**
   - Modelled 1:1 (`src/panel.py`), each folds over the glass edge on an assumed R0.65, drops
     through the slot's centre and turns along the back to its connector.
@@ -2499,7 +2530,7 @@ print failed without it.
 
 | Check | Where | What it does | Rev K result |
 |---|---|---|---|
-| Interference | `build.interference` | every printed part against every board solid (J7's stand-in included), the display at nominal and +0.2 mm thickness, and the battery; and every part against every other part, in the assembled position | only the designed contacts: the lid's battery springs (12 mm³ preload), the midplate's spring nubs on the board, the midplate against a +0.2 panel (the take-up) |
+| Interference | `build.interference` | every printed part against every board solid (J7's stand-in included; SW1 and SW10 also where Rev 1.03 puts them), the display at nominal and +0.2 mm thickness, and the battery; and every part against every other part, in the assembled position | only the designed contacts: the lid's battery springs (12 mm³ preload), the midplate's spring nubs on the board, the midplate against a +0.2 panel (the take-up), and the power key's nub on a Rev 1.0 board's SW10 (0.29 mm³) |
 | Cables | `build.mesh_interference` | the folded ribbons, the battery's leads and its plug against every part and board solid | only the ribbon tips and the plug seated in their connectors |
 | Insertion path | `build.insertion_check` | each panel layer at the drawing's largest outline, and the midplate's outline, swept from beyond the parting line to their seats in the face-down tub | nothing in the way (the detent bumps ride the wall by design) |
 | Later moves | `build.later_moves` | the PCBA stepped in 0.25 mm at a time (J1, SW11 and the side switches against the tub, keys and midplate), the whole board past the battery slot, then the lid with its keys, and each key up its slot (each sweep against the fixed part cut down to the space the mover passes through, since 2026-10-08: the same report, about 3 times faster) | clean |
@@ -2513,7 +2544,8 @@ print failed without it.
 | Screws as printed | `slice_check.as_printed` (`asprinted.py`) | 2026-10-13: the lid and the tub as sliced, the lid at its as-printed home; each screw's seat for a socket head and a pan head (neither proud of the back), and the M2 × 10's thread in its pilot, tip and face ([Socket head screws](#socket-head-screws-2026-10-13)); a FAIL stops `slice_check.py` | 3 of 3 on all 32 (main: every socket head 0.2 proud) |
 | Board posts as laid | `slice_check.board_posts` (a row of `as_printed`) | 2026-10-24: the lid's G-code: H1's top laid +0.10, H2 / H5 / H6 -0.10 (0.20 of air at home), H5's pin full section at least 0.79 into the board at home; a FAIL stops `slice_check.py` | passes on all 32 (cfce1c4: H2, H5, H6 at +0.10) |
 | Side-key sweep | `mechanics.side_key_sweep` | each side key swung about its root to 115 % of its stop | only the plungers and the intended stops are touched |
-| Side-key reach | `mechanics.side_key_reach` | test 1: under a press, the travel each side key has left for its switch, with the board free on the lid's H5 pin and USB block, the screws, print growth (`KEY_FDM`) and the tub in its groove; and the rest gap with the board toward the key | at least 0.39 mm typical / 0.34 worst, rest gap at least 0.09 |
+| Side-key reach | `mechanics.side_key_reach` | test 1: under a press, the travel each side key has left for its switch, with the board free on the lid's H5 pin and USB block, the screws, print growth (`KEY_FDM`) and the tub in its groove; and the rest gap with the board toward the key. Since 2026-12-05 on both boards (a Rev 1.0 and a Rev 1.03 / 1.04 SW1 and SW10) | at least 0.39 mm typical / 0.34 worst, rest gap at least 0.09; the power nub on a Rev 1.0 board rests in by up to 0.123 mm (0.098 N). The old power nub FAILs on Rev 1.03 (0.182 / 0.157 left) |
+| Reset pinhole as printed | `slice_check.reset_pin` (`asprinted.reset_pin`, a row of `as_printed`) | 2026-12-05: the tub's and the lid's G-code: the channel closed from the hole to the button; every straight pin of 0.7 to 1.0 mm, the share of it on each board's button at its worst angle (at least 35 %); the lid off the old board's reset LED | passes (the old hole and trough fail) |
 | Forces | `mechanics.py` | beam models from each part's own sections, PLA E = 3000 MPa, μ = 0.3: key forces, spring rates, latch, snap and detent forces and strains | as quoted in §5 |
 | Dummy | `dummy.checks` | a real switch in each of the ten sites touches nothing; the dummy touches no printed part except the midplate springs' preload | clean |
 | Slicing | `slice_check.py` and targeted scripts | OrcaSlicer's CLI with the CC2 profile; the G-code is mapped back onto the model | §7 |

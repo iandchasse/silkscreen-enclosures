@@ -116,11 +116,14 @@ def build(keys=True):
     adds += uf['lid_adds']
     cuts += uf['lid_cuts']
 
-    # reset pin guide: a trough under the pin path, stopping at the joint groove's inner face
-    rx, ry, rz = hw.switch_plunger(hw.RESET)['face']
-    trough = box(rx + 0.6, LOW_X1 - P.JOINT['clr'], ry - 1.4, ry + 1.4, P.LID_FLOOR_IN - 0.1, rz + 0.5)
-    trough = trough.cut(box(rx, LOW_X1 + 1, ry - 0.6, ry + 0.6, rz - 0.6, rz + 1))
-    adds.append(trough)
+    # reset pin guide: a closed channel from the switch to the joint groove's inner face, the tub's hole carried on as
+    # the lid sits at home (params, reset pinhole); one layer of roof where it runs under the older boards' LED
+    rx, ry, _ = hw.switch_plunger(hw.RESET)['face']
+    lo, hi = (P.RESET_HOLE_Z + s * P.RESET_HOLE_D / 2 - P.LID_HOME_DZ for s in (-1, 1))
+    guide = box(rx + 0.6, LOW_X1 - P.JOINT['clr'], ry - 1.4, ry + 1.4, P.LID_FLOOR_IN - 0.1, hi + P.RESET_ROOF)
+    guide = guide.cut(box(rx, LOW_X1 + 1, ry - 0.6, ry + 0.6, lo, hi))
+    guide = guide.cut(box(rx, P.RESET_LED_X1, ry - 1.5, ry + 1.5, hi + P.RESET_ROOF_LED, hi + P.RESET_ROOF + 0.1))
+    adds.append(guide)
 
     # battery bay
     bx0, bx1 = P.BATT['x']

@@ -815,7 +815,7 @@ def top_no_support(name, gcode):
     return rep
 
 
-SIDE_PLAIN_WINDOW_Y = {-1: (29.0, 36.0), +1: (27.2, 31.2)}   # a plain stretch of each side wall: no key, latch, port or
+SIDE_PLAIN_WINDOW_Y = {-1: (29.0, 36.0), +1: (26.6, 28.6)}   # a plain stretch of each side wall: no key, latch, port or
                                                              # reset hole
 
 
@@ -1593,8 +1593,18 @@ def as_printed(report):
     relief = {'what': f'top screw: the pilot starts at the end of the clearance bore ({to}), not at the rim',
               'pilot': top.get('pilot'), 'ok': bool(top.get('pilot') and top['pilot'][0] >= to - 0.05)}
     bp = board_posts(L['lid'], h['dz'])
-    return {'ok': bool(h['dz'] is not None and all(s['ok'] for s in sc) and usb['ok'] and relief['ok'] and bp['ok']), 'home': h, 'screws': sc,
-            'usb': usb, 'top_relief': relief, 'community': [bp]}
+    reset = reset_pin(report, h['dz'])
+    ok = bool(h['dz'] is not None and all(s['ok'] for s in sc) and usb['ok'] and relief['ok'] and bp['ok'] and reset['ok'])
+    return {'ok': ok, 'home': h, 'screws': sc, 'usb': usb, 'top_relief': relief, 'community': [bp], 'reset': reset}
+
+
+def reset_pin(report, dz):
+    """The reset pinhole as printed (asprinted.reset_pin, 2026-12-05): straight pins through the tub's hole and the lid's
+    guide (at home) onto the reset button of boards 1.0-1.03 and of 1.04."""
+    import asprinted as A
+    R = {k: device_layers(k, hw.ROOT / report[k]['gcode'], ends='round') for k in ('lid', 'tub')}
+    return A.reset_pin(R['lid'], R['tub'], dz, hw.switch_plunger(hw.RESET)['face'][1], P.RESET_HOLE_Z, P.RESET_BUTTONS,
+                       P.RESET_LED, P.RESET_BOARD_DZ, P.RESET_PINS, P.RESET_MIN_ON, P.RESET_LED_MIN)
 
 
 def usb_fit(report, dz, posts):

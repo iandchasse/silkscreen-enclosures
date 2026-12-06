@@ -1085,7 +1085,7 @@ def side_key_sweep(tub_s, lid_s, mid_s):
             for name, other in (('tub', tub_s), ('lid', lid_s), ('midplate', mid_s), ('pcb', hwsol['PCB']), ('switch_body', body_)):
                 row[name] = round(k.intersect(other).Volume(), 4)
             pi = k.intersect(plunger)
-            row['plunger_push_mm'] = round(max(0.0, d - t['gap']), 3) if pi.Volume() > 1e-6 else 0.0
+            row['plunger_push_mm'] = round(max(0.0, d - t['gaps']['1.0']), 3) if pi.Volume() > 1e-6 else 0.0
             rows.append(row)
         out[t['ref']] = rows
     return out
@@ -1228,7 +1228,11 @@ def side_key_reach(rows=None):
     Growth is KEY_FDM's: faces grow part/2 on the lid and on the tub, the lid's slots shrink by hole (one print).
     'typical' is the middle print with the tub centred, 'worst' the least over every print with the tub centred
     (the limits), 'tub_anywhere' adds the tub anywhere in its groove (reported only: the screws tie the board to
-    it, so it mostly cancels)."""
+    it, so it mostly cancels).
+    Two boards (t['gaps']): the Rev 1.0 copy, and Rev 1.03 / 1.04 where P.SIDE_REV103 moved a switch. Each key's
+    top rows are the board its nub is drawn for; a moved switch's other board is under 'other_board'. Both must
+    leave the click its travel. On its own board a nub never rests on the plunger (rest gap >= REACH_REST); on the
+    other it may, if the key then pushes with <= SIDE_PRELOAD_MAX_N and the nub's lead can ride up it."""
     import body, itertools
     rows = rows or side_keys()[0]
     port = P.INSERT_X1 - body.usb()['mouth_x']                      # J1's mouth to the tub's port floor (0.115)
@@ -1249,31 +1253,53 @@ def side_key_reach(rows=None):
         return {'loaded_gap': round(load, 3), 'stop': round(stops[by], 3), 'stop_by': by,
                 'left': round(stops[by] - load, 3), 'rest_gap': round(G - p - s * toward, 3)}
 
-    out, checks = {}, {}
-    for t in body.side_tabs():
-        ref, s = t['ref'], t['side']
-        G, ratio = t['gap'], rows[ref]['free_end_ratio']
+    def on_board(s, G, ratio):
         typ = state(s, G, ratio, grow[1], P.KEY_FDM['hole'][1], grow[1], 0.0)
         u0 = [state(s, G, ratio, p, hl, tt, 0.0) for (p, hl), tt in itertools.product(prints, grow)]
         wc = [state(s, G, ratio, p, hl, tt, u) for (p, hl), tt, u in itertools.product(prints, grow, shifts)]
         worst = min(u0, key=lambda r: r['left'])
         anywhere = min(wc, key=lambda r: r['left'])
         rest = min(r['rest_gap'] for r in wc)
-        out[ref] = {'side': s, 'gap_mm': G, 'typical': typ,
-                    'worst': {'left': worst['left'], 'stop_by': worst['stop_by']},
-                    'tub_anywhere': {'left': anywhere['left'], 'stop_by': anywhere['stop_by']},
-                    'rest_gap_min': rest,
-                    # the gap before a press, board toward the key .. away from it, over every print and tub shift
-                    'gap_range': [rest, max(r['loaded_gap'] for r in wc)],
-                    # the most the plunger goes in before the key bottoms (the switch's rated maximum is TRAVEL_MAX)
-                    'most_left': max(r['left'] for r in u0)}
-        checks[f'{ref} ({"+X" if s > 0 else "-X"}, gap {G:.2f}): left to the click {typ["left"]:.3f} typical >= '
-               f'{REACH_LEFT[0]}, {worst["left"]:.3f} worst >= {REACH_LEFT[1]}'] = \
-            typ['left'] >= REACH_LEFT[0] and worst['left'] >= REACH_LEFT[1]
-        checks[f'{ref}: rest gap, board toward the key, {rest:.3f} >= {REACH_REST}'] = rest >= REACH_REST
+        return {'gap_mm': G, 'typical': typ,
+                'worst': {'left': worst['left'], 'stop_by': worst['stop_by']},
+                'tub_anywhere': {'left': anywhere['left'], 'stop_by': anywhere['stop_by']},
+                'rest_gap_min': rest,
+                # the gap before a press, board toward the key .. away from it, over every print and tub shift
+                'gap_range': [rest, max(r['loaded_gap'] for r in wc)],
+                # the most the plunger goes in before the key bottoms (the switch's rated maximum is TRAVEL_MAX)
+                'most_left': max(r['left'] for r in u0)}
+
+    def clicks(name, b):
+        checks[f'{name}: left to the click {b["typical"]["left"]:.3f} typical >= {REACH_LEFT[0]}, '
+               f'{b["worst"]["left"]:.3f} worst >= {REACH_LEFT[1]}'] = \
+            b['typical']['left'] >= REACH_LEFT[0] and b['worst']['left'] >= REACH_LEFT[1]
+
+    out, checks = {}, {}
+    for t in body.side_tabs():
+        ref, s = t['ref'], t['side']
+        ratio = rows[ref]['free_end_ratio']
+        own = '1.03' if ref in P.SIDE_NUB_REV103 else '1.0'
+        b = on_board(s, t['gaps'][own], ratio)
+        out[ref] = {'side': s, 'board': f'Rev {own}', **b}
+        clicks(f'{ref} ({"+X" if s > 0 else "-X"}, Rev {own} board, gap {b["gap_mm"]:.2f})', b)
+        checks[f'{ref}: rest gap, board toward the key, {b["rest_gap_min"]:.3f} >= {REACH_REST}'] = b['rest_gap_min'] >= REACH_REST
+        if ref not in P.SIDE_REV103:
+            continue
+        other = '1.0' if own == '1.03' else '1.03'
+        o = on_board(s, t['gaps'][other], ratio)
+        into = round(max(0.0, -o['rest_gap_min']), 3)
+        push = round(rows[ref]['k_N_per_mm'] * into, 3)
+        out[ref]['other_board'] = {'board': f'Rev {other}', **o, 'rests_in_by_up_to': into, 'push_N': push,
+                                   'switch_stop_first': o['most_left'] > TRAVEL_MAX}
+        clicks(f'{ref} on a Rev {other} board (gap {o["gap_mm"]:+.3f})', o)
+        checks[f'{ref} on a Rev {other} board: open at rest, or resting {into:.3f} in with {push:.3f} N <= '
+               f'{P.SIDE_PRELOAD_MAX_N}, under the nub lead {P.NUB["lead"]}'] = \
+            push <= P.SIDE_PRELOAD_MAX_N and into < P.NUB['lead']
     return {'model': {'pin_slack': round(REACH_PIN, 3), 'usb_block': P.USB_FLOOR['lid_gap'], 'screws': round(REACH_SCREW, 3),
                       'port_floor': round(port, 3), 'tub_in_groove': c, 'growth_face': grow,
-                      'lid_slot_shrink': list(P.KEY_FDM['hole']), 'gap': {str(k): v for k, v in P.TAB_GAP_SIDE.items()}},
+                      'lid_slot_shrink': list(P.KEY_FDM['hole']), 'gap': {str(k): v for k, v in P.TAB_GAP_SIDE.items()},
+                      'rev103': dict(P.SIDE_REV103), 'nubs_for_rev103': list(P.SIDE_NUB_REV103),
+                      'preload_max_N': P.SIDE_PRELOAD_MAX_N},
             'keys': out, 'checks': checks}
 
 

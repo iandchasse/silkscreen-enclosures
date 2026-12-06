@@ -647,6 +647,24 @@ the repo). What reaches the 3.68, all read back by `community.py` (build time, `
   it is built, why, and what was read back: `case-426/README.md`, "Two-colour logo, a switch that is off".
 - **Three front lines on every tub, engraved by default (2026-11-06; engraved as shipped since 2026-11-07; `enclosures/color_options.py`, checked by `color_check.py`):** the idea is @juno_last's; one Negative Volume part on the tub (0.6 mm grooves, one filament). Change type -> Modifier gives no lines, and that modifier with filament 2 gives coloured lines. No CAD change. `print/README.md`, "Three front lines".
 
+## One reset pinhole for both boards (2026-12-05)
+
+Rev 1.04 (a candidate, not yet made) swaps the reset button for a side-push ALPS SKRTLAE010, whose stem sits higher than the old
+button's nub (face z −2.79 to −0.79, against −3.46 to −1.96 on Rev 1.0 to 1.03), 0.05 mm nearer the wall. Through the old hole
+and over an open trough a thin pin could miss one button or the other; read back from the old slices, the worst share of a
+pin's width on a button was 0 / 0 / 54 % on the old switch (pins of 0.7 / 0.8 / 0.9 mm; the 1.0 mm pin did not go in level) and
+31 / 41 / 49 % on the new one. The 4.26 has the same wall and board, so it got the same change (`case-426/README.md`, *One reset
+pinhole for both boards*); nothing here is a second design for the x3.
+- **The hole** is centred at z −2.33 (whole layers: −2.93 to −1.73; the 4.26's is at −2.4, since the two prints' layers sit on
+  different phases), between the two buttons (`params.RESET_HOLE_Z`).
+- **The lid's guide is closed**, with a 0.4 mm roof (`RESET_ROOF`) that is one layer thinner under the old board's reset LED D2
+  (`RESET_ROOF_LED`), so a pin cannot tip up past a button or into the LED.
+- **As printed, read back** (`asprinted.reset_pin`, a row of `slice_check` for both builds; the lid at its home +0.105): every pin
+  of 0.7 to 1.0 mm goes in level, and the least of its width on a button at its worst angle is 59 / 66 / 71 / 76 % on the old
+  switch and 57 / 64 / 69 / 74 % on the new one; the lid stays 0.345 mm off the LED. The check fails under 35 %, and fails the old
+  tub and lid.
+- The tub and the lid change; **nothing is printed yet**.
+
 ## Screen bevel (the standard build, 2026-10-10)
 
 Ian asked for a "longer and more exaggerated chamfer, rounded at the corners too"; the 4.26 took a 35° bevel, and for
@@ -1898,7 +1916,7 @@ Everything that sets a fit is in `src/params.py`, with its reason. Kept from Rev
   each, seven springs. The board sits on the midplate's pins at H2 and H6 (H1 went with the trim); plain pins since 2026-10-23, before that snap
   posts (1.36 % strain, 8.2 N to push on, 14 N to pull off).
 - **Stack detents** (Rev K): four strips click the midplate into the tub, 0.72 N each, 1.0 % strain.
-- **USB-C divot**, its floor, the lid's block under the port, and the reset hole and trough: unchanged since Rev K, but for the port hole's board-side edge, the divot's and the block's top (2026-10-22, *The USB port fits board Rev 1.0 and Rev 1.02*) (J1 and
+- **USB-C divot**, its floor, the lid's block under the port, and the reset hole and guide (the hole moved up and the guide was closed on 2026-12-05, *One reset pinhole for both boards*): unchanged since Rev K, but for the port hole's board-side edge, the divot's and the block's top (2026-10-22, *The USB port fits board Rev 1.0 and Rev 1.02*) (J1 and
   SW11 have not moved).
 
 New in x3:
@@ -2035,6 +2053,9 @@ The case is code (CadQuery), so the checks are too (`src/build.py`, `src/mechani
   as sliced, put together at the lid's as-printed home (0.105 forward of CAD): every screw's thread in its pilot, tip
   and face (four M2 × 8: 7.2 / 6.2 mm in the pilots) and its head below the back (a socket head or a pan head), no
   printed part overlapping another (the lid 0.13 under a nominal panel's midplate), and no latch play. All PASS; a FAIL stops the script (*Four screws*).
+- **The reset pinhole as printed** (`slice_check.reset_pin`, 2026-12-05): the closed channel from the hole to the button, every
+  straight pin of 0.7 to 1.0 mm, and its share on each board's button at its worst angle (at least 35 %), and the lid off the
+  old board's LED. PASS (*One reset pinhole for both boards*).
 - **Interference** in the assembled position: only the designed contacts (spring nubs on the board, the +0.1 mm
   panel take-up, the FPC in J2, the lead in its plug, the plug in J5; since 2026-10-13 the latch barbs' 0.1 in their
   pockets at the CAD position, which the lid never reaches: *Four screws*). The lead is also checked from the ends of

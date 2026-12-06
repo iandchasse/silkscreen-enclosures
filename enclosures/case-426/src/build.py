@@ -139,6 +139,11 @@ def build_all():
     return shapes
 
 
+def _rev103_switches():
+    """The side switches Rev 1.03 moved (P.SIDE_REV103), where it puts them: checked as well as the copy's."""
+    return {f'{r} on Rev 1.03': body.switch_rev103(r) for r in P.SIDE_REV103 if r in hw.solids()}
+
+
 def interference(shapes, min_vol=1e-3):
     """Every printed part against every hardware solid, the display and the battery envelope,
     and every part against every other part, in the assembled position."""
@@ -159,7 +164,7 @@ def interference(shapes, min_vol=1e-3):
     for pid, wp in shapes.items():
         s = wp.val()
         sb = s.BoundingBox()
-        for ref, h in list(hwsol.items()) + list(others.items()):
+        for ref, h in list(hwsol.items()) + list(_rev103_switches().items()) + list(others.items()):
             hb = h.BoundingBox()
             if hb.xmin > sb.xmax or hb.xmax < sb.xmin or hb.ymin > sb.ymax or hb.ymax < sb.ymin or hb.zmin > sb.zmax or hb.zmax < sb.zmin:
                 continue
@@ -312,6 +317,7 @@ def later_moves(shapes, step=0.25, travel=10.0, min_vol=1e-3):
         return m.intersect(box(fb.xmin - g, fb.xmax + g, fb.ymin - g, fb.ymax + g, fb.zmin - g, fb.zmax + travel + g).val())
     hwsol = hw.solids()
     movers = {r: hwsol[r] for r in ('J1', 'SW11', *hw.LEFT_SWITCHES, *hw.RIGHT_SWITCHES)}
+    movers.update(_rev103_switches())
     fixed = {k: shapes[k].val() for k in shapes if k in ('tub', 'midplate') or k.startswith(('key_', 'crank_'))}
     rep = {'pcba_in': {}, 'lid_on': {}}
     n = int(round(travel / step))
@@ -342,11 +348,20 @@ def later_moves(shapes, step=0.25, travel=10.0, min_vol=1e-3):
     # the lid: its latch arms stand 7 mm tall, up past the board's edge and the midplate's, and its side
     # keys rise past the parting line into the tub
     near = {r: hwsol[r] for r in ('PCB', 'J1', 'SW11', *hw.LEFT_SWITCHES, *hw.RIGHT_SWITCHES)}
-    lid_s = shapes['lid'].val()
-    for k in SIDE_KEYS:
-        lid_s = lid_s.fuse(shapes[k].val())
+    near.update(_rev103_switches())
+
+    def keyed(skip=None):
+        s = shapes['lid'].val()
+        for k in SIDE_KEYS:
+            if k != skip:
+                s = s.fuse(shapes[k].val())
+        return s
+    lid_s = keyed()
     for fname, f in {'midplate': shapes['midplate'].val(), **near}.items():
-        ml = above(lid_s, f)
+        # a nub drawn for Rev 1.03 rides up the Rev 1.0 copy's plunger on its lead, which no rigid path can show: that
+        # switch is swept under the lid without its own key (its Rev 1.03 place, with it)
+        mine = keyed(f'skey_{fname}') if fname in P.SIDE_NUB_REV103 else lid_s
+        ml = above(mine, f)
         if ml.Volume() <= 0.0:
             continue
         worst = _sweep(ml, f, n, step)
@@ -363,6 +378,8 @@ def later_moves(shapes, step=0.25, travel=10.0, min_vol=1e-3):
 
 EXPECTED = {                    # contacts that are the design, not a clash
     ('ribbon_main', 'J2'), ('ribbon_light', 'J3'), ('ribbon_touch', 'J4'), ('battery_plug', 'J5'),
+    # a nub drawn for Rev 1.03 rests on the Rev 1.0 copy's plunger (mechanics.side_key_reach bounds the push)
+    *((f'skey_{r}', r) for r in P.SIDE_NUB_REV103),
     # light-strip: the plain panel's EPD FPC in J2, the strip's tail in J3. Both: the springs' take-up on a
     # thick panel (the plate is modelled at its nominal seat, as the FT01C's display_thick always showed)
     ('ribbon_plain_fpc', 'J2'), ('strip_tail', 'J3'), ('strip_tail_reach', 'J3'), ('midplate', 'display_thick'),

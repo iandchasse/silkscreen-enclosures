@@ -431,6 +431,16 @@ TAB_GAP_SIDE = {+1: 0.15, -1: 0.25}       # nub to plunger at rest. The board's 
                                           # mechanics.side_key_reach). Rev H's 0.39 was set by SW1, whose nub had to
                                           # stop at the panel's insertion corridor; the keys go in after the panel
                                           # and the midplate, so nothing holds it back
+# Rev 1.03 moved two side switches (de-link_pcb, tag 1.04, docs/REV_1_03_STATUS.md section 17) and Rev 1.04 keeps
+# them there; the cases are built from the frozen Rev 1.0 copy. Per switch: how much further out of its own edge the
+# plunger sits on Rev 1.03 / 1.04 than in the copy, mm.
+SIDE_REV103 = {'SW1': 0.045, 'SW10': -0.2175}
+# Keys whose nub is drawn for the Rev 1.03 plunger, so one lid does both boards (Ian, 2026-12-05). The power key's:
+# its nub stops TAB_GAP_SIDE off Rev 1.03's plunger; on a Rev 1.0 board it rests on the button, the key bent out by
+# up to 0.12 (0.1 N, under a tenth of the switch's click), and a very hard press ends on the switch's own stop, not
+# the case's. mechanics.side_key_reach reads every key on both boards.
+SIDE_NUB_REV103 = ('SW10',)
+SIDE_PRELOAD_MAX_N = 0.25                 # a nub resting on the other board's plunger pushes it with at most this
 TAB_Z = (Z_BACK, 0.6)                     # key's bottom (on the lid's bed) and the block's flat top
 TAB_BAR_TOP = SEAM - 0.15                 # the bar's top: 0.15 under the tub's rim, so the rim clamped on the
                                           # lid cannot pinch it; its outer edge carried the seam's V until 2026-10-23 (TAB_BAR_V)
@@ -560,6 +570,28 @@ J1_SEAT_DZ = 0.085                        # KiCad seats parts this far behind wh
 USB_PLUG = (8.25, 2.40, 1.0)              # the nominal USB-C plug shell: width, height and its least corner radius
 USB_FIT_MIN = 0.10                        # the plug's least clearance to the hole's printed edges, each flat, both boards
 USB_BLOCK_DROP = 0.0                      # the lid's port block top, below the hole's far edge (the 3.68 lowers it a layer)
+
+# ---- reset pinhole ------------------------------------------------------------------------
+# 2026-12-05, one hole for both reset switches. SW11 on boards 1.0 to 1.03 is a through-hole right-angle switch (the
+# frozen Rev 1.0 copy: nub z -3.459..-1.959, its face x 56.435); Rev 1.04's is a surface-mount ALPS SKRTLAE010 (a Ø2
+# plunger, axis 1.7 above its mounting face: z -2.785..-0.785 as KiCad seats parts, face x 56.485). Same X and Y, 0.9
+# apart in Z. The hole's axis sits between them (it was the older nub's, -2.709: a thin pin could miss a 1.04 board's
+# button), and the lid's guide carries the hole's 1.2 on to the switches as a closed channel, so a pin can tip neither
+# past the older button nor up into the older boards' 1206 LED (D2). slice_check reads it back (asprinted.reset_pin).
+LID_HOME_DZ = -0.100                      # the lid as printed comes to rest this much behind CAD (asprinted.home reads it)
+RESET_HOLE_Z = -2.4                       # the hole's axis, in the tub's frame: -3.0..-1.8, whole layers from the face
+RESET_HOLE_D = 1.2
+RESET_ROOF = 0.4                          # over the guide's channel,
+RESET_ROOF_LED = 0.2                      # but one layer where it runs under D2, up to x RESET_LED_X1
+RESET_LED_X1 = 59.75
+# the read-back's numbers
+RESET_BUTTONS = {'board 1.0-1.03': dict(face=56.435, z=(-3.459, -1.959)),
+                 'board 1.04': dict(face=56.485, z=(-2.785, -0.785))}
+RESET_LED = (57.76, 59.36, 28.31, 31.51, -1.185)   # the older boards' D2: x0, x1, y0, y1, its face toward the lid
+RESET_BOARD_DZ = (-0.2, -0.1, 0.0)        # where the board's rear face may rest, from CAD (H2/H5/H6's tops to H1's)
+RESET_PINS = (0.7, 0.8, 0.9, 1.0)         # straight pins: paper clip and SIM tool sizes
+RESET_MIN_ON = 0.35                       # at least this share of a pin's width on either button, at its worst angle
+RESET_LED_MIN = 0.18                      # the roof's least gap to D2 as printed, the board at its lowest
 
 # ---- fasteners ---------------------------------------------------------------------------
 M2_PILOT = 1.7                            # thread-forming into the printed PLA
