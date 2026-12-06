@@ -333,6 +333,23 @@ prime tower on (process settings, **Multimaterial** tab -> **Prime tower** -> **
 On the chinless plate, which has no rafts, you can switch the tower on without moving the lid. The bodies are also single
 files: `4.26/lid-inlay-wordmark`, `lid-inlay-icon` (and `lid-chinless-inlay-*`), `3.68/lid-inlay-*`, in the lid's own print frame.
 
+**4.26 midplate, a reset pinhole in both cases and a longer power-key nub, 2026-12-05 (sliced in the OrcaSlicer CLI and read back from the G-code; nothing printed yet):**
+- **4.26 midplate (reprint `4.26/midplate`; the 3.68's is unchanged).** New openings: rounded bays over the through-hole leads and
+  windows divided by arcs, instead of a hole drilled round every lead. The six springs are straight strips with a ridge
+  across each (the round nub is gone) and print their first layer as plain bridges (the old plate fails that read-back on
+  four of six). The bottom edge is 2 mm higher, for the screen's ribbon cable. It still mates to the board the same way.
+- **Reset pinhole (both cases; reprint the tub and the lid).** The hole in the right wall sits about 0.3 mm nearer the screen and
+  the lid's pin guide is closed with a roof, so a straight 0.7 to 1.0 mm pin lands on the reset button of the Rev 1.0 / 1.03
+  board and on the side-push button of the Rev 1.04 candidate (not made yet). Read back from the G-code: at least 40 % of the
+  pin's width on the old button and 62 % on the new one at the worst angle, and the lid stays 0.215 mm off the LED. The old
+  tub and lid fail that check.
+- **Power key (4.26 only; reprint the lid, `lid` or `lid-chinless`).** Rev 1.03 moves the power switch 0.2175 mm in, and the old
+  nub then left too little travel to click. The nub is 0.2175 mm longer, so one lid serves Rev 1.0 and Rev 1.03 / 1.04. On a
+  Rev 1.0 board it rests on the button (bent out by at most 0.12 mm, about 0.1 N, nothing is pressed) and clicks after about
+  0.25 mm of pad travel. This is a calculation: it has not been tried on a Rev 1.03 or 1.04 board. The cases are still built
+  from the Rev 1.0 board copy. (`../enclosures/case-426/README.md`, "One reset pinhole for both boards" and "One power key
+  for both boards"; the 3.68 section of its README has the reset pinhole.)
+
 **The logos' thin strokes widened (2026-11-07; sliced in the OrcaSlicer CLI and read back from the G-code, not printed):** with the
 logo switched on, the CC2's classic walls left the thinnest strokes bare (the icon's two diagonal page lines, the e's crossbar, the
 thin tops of the s, c and e), because a body narrower than the first layer's line prints nothing. The wordmark is now 0.12 mm
