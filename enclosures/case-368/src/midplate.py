@@ -34,6 +34,11 @@ SPRING_SLOT = 0.5
 NUB_D, NUB_H = 2.2, 0.4          # nub reaches 0.2 past the PCB's front at the nominal stack, so the strip deflects
                                  # 0.1 .. 0.3 over the panel's +-0.1, inside its 0.4 window (MID_T - SPRING_T)
 LEAD_CLR = 0.5
+# Parts the board marks DNP that are fitted anyway, by hand or in a build run: their leads stand proud like any other
+# through-hole lead, so they need holes too. SW6 is the BOOT button (6 x 3.5 x 4.3 mm through-hole tact switch,
+# MJTP1243 footprint). Its legs come 1.9 proud of the PCB front, past the display's rear: they must be trimmed to
+# P.LEAD_TIP like the other leads.
+FITTED_DNP = ('SW6',)
 # Spring centres: over the board, clear of every through-hole pad, spread over the panel so the glass is
 # pressed evenly; the two by the side keys (SW1 / SW4 / SW7 at Y 61.5 and 75.5) also press the board onto the
 # lid's posts right where a side key pushes on it.
@@ -42,10 +47,10 @@ SPRINGS = [(8.5, 11.5, 'x'), (50.5, 11.5, 'x'), (13.0, 42.0, 'y'), (46.5, 52.0, 
 
 
 def tht_pads():
-    """Every drilled pad on the board: (x, y, radius) in the CAD frame."""
+    """Every drilled pad with something in it (FITTED_DNP included): (x, y, radius) in the CAD frame."""
     out = []
     for f in hw.footprints().values():
-        if f['dnp']:
+        if f['dnp'] and f['ref'] not in FITTED_DNP:
             continue
         fx, fy = f['cad']
         rot = math.radians(f['rot'])

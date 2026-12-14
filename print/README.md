@@ -333,6 +333,12 @@ prime tower on (process settings, **Multimaterial** tab -> **Prime tower** -> **
 On the chinless plate, which has no rafts, you can switch the tower on without moving the lid. The bodies are also single
 files: `4.26/lid-inlay-wordmark`, `lid-inlay-icon` (and `lid-chinless-inlay-*`), `3.68/lid-inlay-*`, in the lid's own print frame.
 
+**Both midplates: holes for SW6, the BOOT button, 2026-12-14 (checked on the model and in the sliced G-code; not printed yet).**
+The board marks SW6 DNP, so the midplates had no holes for it. Both now have the two lead holes; nothing else in either
+plate changed. Reprint the midplate (`4.26/midplate` or `3.68/midplate`) only if your board has SW6 fitted. **If you solder
+SW6 in by hand, trim its two legs** as short as the other switches' pins (about 0.75 mm proud of the board's front on the
+4.26, 0.65 on the 3.68). Untrimmed they stand 1.9 mm proud and would reach the back of the display.
+
 **4.26 midplate, a reset pinhole in both cases and a longer power-key nub, 2026-12-05 (sliced in the OrcaSlicer CLI and read back from the G-code; nothing printed yet):**
 - **4.26 midplate (reprint `4.26/midplate`; the 3.68's is unchanged).** New openings: rounded bays over the through-hole leads and
   windows divided by arcs, instead of a hole drilled round every lead. The six springs are straight strips with a ridge

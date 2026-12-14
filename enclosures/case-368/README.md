@@ -1971,6 +1971,8 @@ New in x3:
      bridges the stub to ground it would pull the power line to about 1.6 V with R72, too low to count as pressed.
    - Leave the left lower page key (SW5) off: the lid has a post in its site.
    - **Trim the battery connector's (J5's) through-hole leads and the switches' pins to 0.65 mm proud of the front.**
+   - If you solder SW6 (the BOOT button) in by hand, trim its two legs to 0.65 mm proud too. As the switch comes they
+     stand 1.9 mm proud and would reach the back of the display. The midplate has a hole for each (since 2026-12-14).
    - Seat the three side switches (SW1, SW4, SW7) flat on the board, within 0.2 mm.
    - A board made before silkscreen-pcb Rev 1.01 needs the two charging wires (*Board notes*). Lay them flat against
      the back:

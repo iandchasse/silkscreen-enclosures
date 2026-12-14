@@ -31,6 +31,11 @@ NUB_H = 0.75                     # the ridge reaches 0.35 past the PCB front fac
 RIDGE = (2.4, 1.2)               # the ridge along the strip: at the strip, at its tip; it spans the strip's width.
                                  # 2.4 / 1.2 leaves a spring as stiff as the round nub d2.2 it replaces (beam model)
 LEAD_CLR = 0.5
+# Parts the board marks DNP that are fitted anyway, by hand or in a build run: their leads stand proud like any other
+# through-hole lead, so they need holes too. SW6 is the BOOT button (6 x 3.5 x 4.3 mm through-hole tact switch,
+# MJTP1243 footprint). Its legs come 1.9 proud of the PCB front, past the display's rear: they must be trimmed to
+# P.LEAD_TIP like the other leads.
+FITTED_DNP = ('SW6',)
 
 # Spring centres (x, y, the axis the strip runs along). Every strip is straight, whole and on its own (2026-12-04): no
 # lead hole bites into one and no two windows meet, so each slices as a plain bridge. Before, the two left springs ran
@@ -43,10 +48,10 @@ WINDOW_R = 0.7                                            # the springs' windows
 
 
 def tht_pads():
-    """Every drilled pad on the board: (x, y, radius) in the CAD frame."""
+    """Every drilled pad with something in it (FITTED_DNP included): (x, y, radius) in the CAD frame."""
     out = []
     for f in hw.footprints().values():
-        if f['dnp']:
+        if f['dnp'] and f['ref'] not in FITTED_DNP:
             continue
         fx, fy = f['cad']
         rot = math.radians(f['rot'])

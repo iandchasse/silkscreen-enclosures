@@ -1889,6 +1889,7 @@ Each item is a fact about the hardware, what it forces, and where the design ans
     - The switches' pins stand 0.71 mm proud. As modelled, J5's leads stand 1.72 and J6's 1.47.
     - The display's rear sits at z 3.0, on a 1 mm midplate from z 2.0 that is cut clear of every lead.
       That assumes leads trimmed to about 0.75 mm proud (tips at z ≤ 2.35, `params.LEAD_TIP`).
+    - So do SW6's legs (the BOOT button, DNP on the board): untrimmed they stand 1.9 mm proud.
     - J5's and J6's leads, left untrimmed, reach the back of the glass. This is an assembly
       requirement (§6, §11).
 
@@ -2255,6 +2256,10 @@ from y 9.6 up (7.6 until 2026-12-04: the 2.0 gives the screen's ribbons more roo
   between them windows divided by ribs in arcs spreading from the H6 pin. A rim, the battery's ground, a boss
   round each pin and the plate at both ends of every spring stay solid. Every lead hole is still cut (0.5 clear)
   whatever a bay misses, so a board that moves a part needs its bay moved.
+- **SW6, the BOOT button (2026-12-14):** the board marks it DNP, but it is fitted (`midplate.FITTED_DNP`), so its two
+  legs get lead holes like any other (d3.25 at CAD (28.74, 29.72) and (35.24, 29.72)). The right-hand hole runs into
+  the corner of the arced window beside it. No bay was added, so nothing else in the plate moves. Untrimmed, the legs
+  stand 1.9 mm proud of the board's front, past the display's rear: trim them (§6).
 - **Screen springs:**
   - Six bridge springs, each a straight 14 x 3 x 0.4 strip across a window, with a ridge across it (2.4 along the
     strip at its root, 1.2 at its tip, 0.75 tall) that rests on the board and pushes the plate, and so the glass,
@@ -2441,6 +2446,8 @@ board is at risk.
 **Before you start**
 - Trim the through-hole leads of the battery connector (J5) and the dev header (J6) to about 0.75 mm proud of the
   board's front face.
+- If you solder SW6 (the BOOT button) in by hand, trim its two legs to the same height, about 0.75 mm proud of the
+  front. As the switch comes they stand 1.9 mm proud and would reach the back of the display.
 - Measure the battery pack's thickness (see §11).
 
 **Assembly**
