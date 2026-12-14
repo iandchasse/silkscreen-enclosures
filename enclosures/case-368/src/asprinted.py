@@ -260,6 +260,42 @@ def _wall_runs(poly, p0, p1):
     return sorted(out)
 
 
+def latch_roots(lid, arms, z_base, min_t, min_len):
+    """The latch arms' roots as laid (2026-12-14: an arm broke at the sharp corner on its root; now 45-degree gussets
+    there). arms: [(name, c, face, out_sign, axis)]. In the first layer above z_base (what the arm stands on), across the
+    wall through the arm's centre the material is at least min_t thick, and along the wall it is at least min_len long.
+    -> a read-back row."""
+    zc, g = min((t for t in lid if t[0] > z_base + 0.05), key=lambda t: t[0])
+    rows, ok = {}, True
+
+    def joined(p0, p1, o):
+        """The material along p0 -> p1 as runs from o, runs within 0.45 of each other taken as one."""
+        out = []
+        for a, b in _wall_runs(g, p0, p1):
+            if out and o + a - out[-1][1] <= 0.45:     # the walls leave small voids inside a gusseted root
+                out[-1][1] = max(out[-1][1], o + b)
+            else:
+                out.append([o + a, o + b])
+        return out
+    for name, c, face, out_sign, axis in arms:
+        def pt(d, a):
+            v = face + out_sign * d
+            return (v, a) if axis == 'y' else (a, v)
+        across = joined(pt(-2.6, c), pt(0.8, c), -2.6)      # short of the lid's outer leg (d 0.95)
+        run = next(((a, b) for a, b in across if a <= -0.5 <= b), None)
+        along = joined(pt(-0.5, c - 3.2), pt(-0.5, c + 3.2), c - 3.2)   # short of the lip's ends
+        lrun = next(((a, b) for a, b in along if a <= c <= b), None)
+        t = 0.0 if run is None else run[1] - run[0]
+        n = 0.0 if lrun is None else lrun[1] - lrun[0]
+        good = t >= min_t and n >= min_len
+        rows[name] = {'thick': round(t, 3), 'long': round(n, 3), 'ok': bool(good)}
+        ok &= good
+    worst = min(rows.values(), key=lambda r: (r['ok'], r['thick']))
+    return {'what': f'latch arm roots as laid (layer at {zc:+.3f}): gusseted, >= {min_t} across and >= {min_len} along '
+                    f"(least {min(r['thick'] for r in rows.values())} / {min(r['long'] for r in rows.values())}, "
+                    f'{len(rows)} arms)', 'arms': rows, 'ok': bool(ok)}
+
+
 def latch(lid, tub, dz, wall, c, face, out_sign, axis, barb_z, pocket_z):
     """One latch (module docstring). wall frame: d outward from the wall's inner face (face, out_sign), along `axis`
     ('y': a side wall, 'x': the top wall); barb_z / pocket_z: the CAD Z windows of the barb and the pocket."""

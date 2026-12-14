@@ -156,7 +156,7 @@ than 0.55 mm, supports only inside the lid's enforcers, side keys standing on a 
 | Plate 2 | 4 `crank-M`, for APEM MJTP1117 boards only: 0.84 g, 7 min |
 | Board | the trimmed x3 board (cut at KiCad y 62; see [silkscreen-pcb](https://github.com/iandchasse/silkscreen-pcb); boards made before its Rev 1.01 need two bodge wires). **No left lower page key** (leave SW5 off: a post stands where its key would be). The top key on the left edge (SW7) is the power key: remove R36, R73 and R62 (R62 is the old power button's series resistor), then fit R72 and R74. Side keys: the upper key on the left (SW7), and the upper and lower keys on the right (SW4, SW1). |
 | Screws | 4 × M2 × 8 socket head cap (ISO 4762); a pan head also fits; never M2 × 10 |
-| Battery | 503035 up to 5.3 mm thick with up to two layers of tape on each face. Push it right, then down until it stops under the lip; tape it. Check where its lead leaves the cell, and its polarity at the board's battery connector (J5). The lead route is in [`case-368/README.md`](enclosures/case-368/README.md), "The battery". |
+| Battery | 503035 up to 5.3 mm thick with up to two layers of tape on each face. Lay it in the lid's pocket, pushed down and right, and tape it down; nothing else holds it. Check where its lead leaves the cell, and its polarity at the board's battery connector (J5). The lead route is in [`case-368/README.md`](enclosures/case-368/README.md), "The battery". |
 
 ### You also need
 
@@ -168,8 +168,7 @@ than 0.55 mm, supports only inside the lid's enforcers, side keys standing on a 
 - **The gate coupon,** once per printer and filament (bottom-key cases): [`print/4.26/coupon-gate.stl`](print/4.26/coupon-gate.stl)
   or [`print/3.68/coupon-gate-x3std.stl`](print/3.68/coupon-gate-x3std.stl), or the "Test prints" plate of the plate file.
 - **A battery:** a 503035 LiPo, 500 mAh, with a protection board and a JST PH 2.0 2-pin connector. The polarity is not
-  standard, so meter it against the + pin of the board's battery connector (J5) before the first plug-in. On the 4.26″, wind the spare lead round the midplate's
-  cleats.
+  standard, so meter it against the + pin of the board's battery connector (J5) before the first plug-in. On the 4.26″ it lies in the board's notch: tape it down.
 - **Assembly:** lay the tub face down on a cloth until the board is in. [`print/README.md`](print/README.md) has the
   steps.
 

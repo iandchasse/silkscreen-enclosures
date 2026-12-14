@@ -135,3 +135,11 @@ printed fine most of the time): the round is kept down to its 45-degree point, t
 - The 4.26's Y-102 midplate spring is riddled by the dev header's (J6's) holes (`case-426/README.md` section 11).
 - Optionally, take the 4.26 latch notch to 1.0.
 - A cache speed-up branch (`tail3b`) is parked in the pre-split history; don't resume it unless Ian asks.
+
+## Latches and battery holders (2026-12-14, not printed)
+
+- First print: check the new latch arms' strength and how hard the case is to open (model: about 6 N a latch on the
+  4.26, 11 N on the 3.68).
+- The seam's bow is mostly the display springs' push (model). Untaken: lighter springs.
+- Parked: a fourth M2 x 10 at the 4.26's top left (it fits in the model and takes its typical seam gap down). Ian,
+  2026-12-14: not now; that corner would look compromised and probably print badly.

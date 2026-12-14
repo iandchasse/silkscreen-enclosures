@@ -136,109 +136,6 @@ def plan_prism(poly, z0, z1):
     return cq.Workplane('XY').add(cq.Solid.extrudeLinear(face, cq.Vector(0, 0, z1 - z0)))
 
 
-def battery_bay():
-    """Battery slot on the plate's back face (the tub's top wall closes the top once it is in).
-
-    left rail   continuous, from the bottom stop to the plate's top edge, with a LIP that turns in
-                over the cell's back edge (Rev I)
-    right rail  posts, so the lead can leave between them (between the two snaps). The two
-                plain ones are SNAPS (Rev I): each ends in a 45-degree barb over the cell's back edge
-                and is thin enough to flex out of its way
-    stop        across the bottom, only BAY['stop_h'] tall: the microSD card's path runs behind it
-    cleats      two right posts carried past the cell's back and capped along Y, for spare lead
-
-    Every lip's and barb's underside is 45 degrees, so the plate still prints screen side down with
-    no supports, and the left rail flares at the top end, so the cell can also slide in from the
-    plate's top edge. Returns (solids, info)."""
-    f, B = P.FENCE, P.BAY
-    bx0, bx1 = P.BATT['x']
-    by0, by1 = P.BATT['y']
-    zb = P.BATT['z'][0]                                          # the cell's back face
-    base = P.MID_REAR + 0.01
-    y_top = P.POCKET_Y1 - EDGE_CLR                               # the plate's top edge
-    y_stop = (by0 - f['clr'] - 0.6, by0 - f['clr'])              # 0.6 thick: keeps 0.39 to the board's notch edge
-    lx = (bx0 - f['clr'] - f['t'], bx0 - f['clr'])
-    rx = (bx1 + f['clr'], bx1 + f['clr'] + f['t'])
-    # A lip's 45-degree underside leaves the rail's face at z_a, which puts it lip_z clear of the
-    # cell's back right at the cell's edge (f['clr'] in from the rail).
-    z_a = zb - B['lip_z'] + f['clr']
-    ov_l = f['clr'] + B['lip_over']
-    z_rail = z_a - ov_l - B['lip_t']                             # left rail's end, below the lip's tip
-    ov_s = f['clr'] + B['snap_over']
-    z_snap = z_a - 2 * ov_s                                      # snap post's end, below its lead-in
-
-    def flare_cut(p, e, inward, y1, z0):
-        """Plan chamfer on the rail's inner face (and its lip) at the plate's top edge."""
-        fl, reach = B['flare'], ov_l + 0.3
-        tri = (cq.Workplane('XY').polyline([(e + inward * reach, y1 - fl), (e + inward * reach, y1 + 0.01),
-                                            (e - inward * min(fl, f['t'] - 0.3), y1 + 0.01), (e, y1 - fl)]).close()
-               .extrude(base - z0 + 2).translate((0, 0, z0 - 1)))
-        return p.cut(tri)
-
-    def post(x0, x1, y0, y1, z_top, inward):
-        """A rail along Y whose inner face is at x1 (inward=+1) or x0 (inward=-1), with a 45-degree
-        lead-in on its inner end edge."""
-        p = box(x0, x1, y0, y1, z_top, base)
-        e = x1 if inward > 0 else x0
-        li = f['lead_in']
-        return p.cut(xz_prism([(e, z_top - 0.01), (e - inward * (li + 0.01), z_top - 0.01), (e + inward * 0.01, z_top + li)],
-                              y0 - 1, y1 + 1))
-
-    # left rail with its lip
-    e = lx[1]
-    left = box(lx[0], lx[1], y_stop[0], y_top, z_rail, base)
-    left = left.union(xz_prism([(e - 0.01, z_a), (e + ov_l, z_a - ov_l), (e + ov_l, z_rail), (e - 0.01, z_rail)],
-                               y_stop[1], y_top))
-    out = [flare_cut(left, e, +1, y_top, z_rail)]
-    # right posts: the snaps, and the two that carry the cleats (plain, at Rev H's height)
-    e = rx[0]
-    c_lo, c_hi = B['cleats']
-    posts = [(c_lo - f['len'] / 2, c_lo + f['len'] / 2), *B['snaps'], (c_hi - f['len'] / 2, y_top)]
-    for y0c, y1c in posts:                               # the lead leaves between the two snaps
-        if (y0c, y1c) in B['snaps']:
-            p = box(rx[0], rx[1], y0c, y1c, z_snap, base)
-            p = p.union(xz_prism([(e + 0.01, z_a), (e - ov_s, z_a - ov_s), (e + 0.01, z_a - 2 * ov_s)], y0c, y1c))
-            out.append(p)
-        else:
-            out.append(post(*rx, y0c, y1c, f['z1'], -1))
-    # bottom stop: low, from the left rail to 0.3 short of the board notch's bottom-right corner arc
-    # (R4.43, centre 35.75/85.0), which reaches in to x 37.92 at the stop's lower edge
-    x_stop1 = 37.62
-    stop = box(lx[0], x_stop1, y_stop[0], y_stop[1], P.MID_REAR - B['stop_h'], base)
-    li = f['lead_in']
-    stop = stop.cut(yz_prism([(y_stop[1], P.MID_REAR - B['stop_h'] - 0.01), (y_stop[1] - li - 0.01, P.MID_REAR - B['stop_h'] - 0.01),
-                              (y_stop[1] + 0.01, P.MID_REAR - B['stop_h'] + li)], lx[0] - 1, x_stop1 + 1))
-    out.append(stop)
-    # cleats: the first and last right posts, thickened outward and carried past the cell's back
-    cleats = []
-    for cy in B['cleats']:
-        c0, c1 = cy - f['len'] / 2, cy + f['len'] / 2
-        x0, x1 = rx[0], rx[0] + B['cleat_t']
-        pst = box(x0, x1, c0, c1, B['cleat_top'], base)
-        # cap: the top B['cap_h'] reaches B['cap'] further along Y each way, with a 45-degree
-        # underside (it faces the bed: the plate prints screen side down)
-        cz0, cz1 = B['cleat_top'], B['cleat_top'] + B['cap_h']
-        cap = yz_prism([(c0 - B['cap'], cz0), (c1 + B['cap'], cz0), (c1 + B['cap'], cz1), (c1, cz1 + B['cap']),
-                        (c0, cz1 + B['cap']), (c0 - B['cap'], cz1)], x0, x1)
-        cleats.append(pst.union(cap))
-    out += cleats
-    info = {'left_rail': [round(v, 2) for v in (*lx, y_stop[0], y_top)], 'right_posts': [round(v, 2) for v in rx],
-            'stop_y': [round(v, 2) for v in y_stop], 'stop_x': [round(lx[0], 2), round(x_stop1, 2)], 'stop_z': [P.MID_REAR - B['stop_h'], P.MID_REAR],
-            'rail_z': [round(z_rail, 3), P.MID_REAR], 'cleats_y': list(B['cleats']),
-            'cleat_x': [round(rx[0], 2), round(rx[0] + B['cleat_t'], 2)], 'cleat_z': [B['cleat_top'], P.MID_REAR],
-            'lip': {'x': [round(lx[1], 3), round(lx[1] + ov_l, 3)], 'z_face': round(z_a, 3), 'z_tip': round(z_a - ov_l, 3),
-                    'over_cell': B['lip_over'], 'clear_of_back': B['lip_z']},
-            'snaps': {'y': [list(s) for s in B['snaps']], 'x': [round(rx[0] - ov_s, 3), round(rx[0], 3)],
-                      'z': [round(z_snap, 3), round(z_a, 3)], 'tip_z': round(z_a - ov_s, 3), 'over_cell': B['snap_over']},
-            'cell_back_z': zb, 'plate_top_y': round(y_top, 3)}
-    return out, info
-
-
-def fence_posts():
-    """Kept for callers of the Rev G name: the Rev H battery bay's solids."""
-    return battery_bay()[0]
-
-
 def snap_posts():
     """The midplate's posts through the board's holes (params.SNAP_POSTS, style params.BOARD_SNAP['style']).
 
@@ -377,7 +274,6 @@ def build():
         w, s = spring(cx, cy, ax)
         plate = plate.cut(w)
         adds.append(s)
-    adds += battery_bay()[0]
     adds += snap_posts()
     for s in adds:
         plate = plate.union(s)

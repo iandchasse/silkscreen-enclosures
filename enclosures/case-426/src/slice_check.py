@@ -1568,6 +1568,23 @@ def board_posts(lid, dz):
             'posts': rows, 'ok': bool(ok)}
 
 
+def battery_free(lid, mid):
+    """The battery's space as laid (2026-12-14, Ian: no holders and no springs): behind the midplate's back face nothing
+    of the midplate stands round the cell's footprint (its rails, lip, snaps, stop and cleats did), and nothing of the
+    lid comes within 0.3 of the cell's back inside it (its two bridge springs did). -> a read-back row."""
+    from shapely.geometry import box as sbox
+    (x0, x1), (y0, y1), zb = P.BATT['x'], P.BATT['y'], P.BATT['z'][0]
+    round_, inside = sbox(x0 - 1.5, y0 - 1.5, x1 + 1.5, y1 + 1.5), sbox(x0, y0, x1, y1)
+    held = [(round(c, 3), round(g.intersection(round_).area, 2)) for c, g in mid
+            if c + P.LAYER / 2 <= P.MID_REAR - 0.2 and g.intersection(round_).area > 0.05]
+    sprung = [(round(c, 3), round(g.intersection(inside).area, 2)) for c, g in lid
+              if c + P.LAYER / 2 > zb - 0.3 and c - P.LAYER / 2 < P.MID_REAR and g.intersection(inside).area > 0.05]
+    s = ('clear' if not held and not sprung else
+         f'{len(held)} midplate layers behind the plate round the cell, {len(sprung)} lid layers up to it')
+    return {'what': f"the battery's space as laid: no holders on the midplate, no springs on the lid ({s})",
+            'midplate': held[:5], 'lid': sprung[:5], 'ok': not held and not sprung}
+
+
 def as_printed(report):
     """The screws as printed (2026-10-13, asprinted.py, the same module as the 3.68's): the lid's home on the tub, then
     each screw (H3, H4, the top screw) read from this build's lid and tub as sliced, put together where they meet: in
@@ -1576,9 +1593,10 @@ def as_printed(report):
     >= 3.0 in the pilot (also with the lid 0.3 open), its tip short of the pilot's end and >= 0.8 from the front face.
     A FAIL makes this script exit 1. Needs the lid and the tub sliced; None otherwise."""
     import asprinted as A
-    if not all((report.get(k) or {}).get('gcode') for k in ('lid', 'tub')):
+    if not all((report.get(k) or {}).get('gcode') for k in ('lid', 'tub', 'midplate')):
         return None
-    L = {k: device_layers(k, hw.ROOT / report[k]['gcode']) for k in ('lid', 'tub')}
+    import joint
+    L = {k: device_layers(k, hw.ROOT / report[k]['gcode']) for k in ('lid', 'tub', 'midplate')}
     fps = hw.footprints()
     rims = [(P.POCKET_X0 - 2.0, y) for y in (20.0, 33.0, 47.0)] + [(P.POCKET_X1 + 2.0, y) for y in (18.0, 30.0)]
     posts = [(fps[r]['cad'][0] + 1.5, fps[r]['cad'][1]) for r in ('H3', 'H4')]    # beside the posts' pins
@@ -1594,8 +1612,21 @@ def as_printed(report):
               'pilot': top.get('pilot'), 'ok': bool(top.get('pilot') and top['pilot'][0] >= to - 0.05)}
     bp = board_posts(L['lid'], h['dz'])
     reset = reset_pin(report, h['dz'])
-    ok = bool(h['dz'] is not None and all(s['ok'] for s in sc) and usb['ok'] and relief['ok'] and bp['ok'] and reset['ok'])
-    return {'ok': ok, 'home': h, 'screws': sc, 'usb': usb, 'top_relief': relief, 'community': [bp], 'reset': reset}
+    # the latches (2026-12-14): every barb meets its pocket at home with no play, and every arm's root is gusseted
+    _, sh = joint.snap_profile()
+    pk = joint.pocket_profile()
+    barb_z, pocket_z = (sh['catch_low'] - 0.3, sh['z_top']), (pk[0][1] - 0.2, pk[2][1] + 0.2)
+    latches = [A.latch(L['lid'], L['tub'], h['dz'], wall, c, joint.WALLS[wall]['face'], joint.WALLS[wall]['out'],
+                       joint.WALLS[wall]['axis'], barb_z, pocket_z) for wall, cs in P.SNAPS.items() for c in cs]
+    arms = [(f"{wall} Y{c:g}", c, joint.WALLS[wall]['face'], joint.WALLS[wall]['out'], joint.WALLS[wall]['axis'])
+            for wall, cs in P.SNAPS.items() for c in cs]
+    # literal limits: the old arm was 0.85 across and 4.5 long at its root
+    roots = A.latch_roots(L['lid'], arms, P.LID_FLOOR_IN, 1.35, 5.3)
+    bat = battery_free(L['lid'], L['midplate'])
+    ok = bool(h['dz'] is not None and all(s['ok'] for s in sc) and usb['ok'] and relief['ok'] and bp['ok'] and reset['ok']
+              and all(l['ok'] for l in latches) and roots['ok'] and bat['ok'])
+    return {'ok': ok, 'home': h, 'screws': sc, 'latches': latches, 'usb': usb, 'top_relief': relief,
+            'community': [bp, roots, bat], 'reset': reset}
 
 
 def reset_pin(report, dz):

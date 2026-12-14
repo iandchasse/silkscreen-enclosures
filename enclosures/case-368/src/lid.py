@@ -7,10 +7,10 @@
   - posts support the PCB's rear at H3, H4, H5, H6 and in SW5's empty site: H3/H4's and H5's carry a locating pin
     into the board's hole, H6's is bored for the midplate's snap barb (H2's post gave way to the battery; its snap
     post still clips the board)
-  - the battery bay (x3): the cell lies on the lid's floor behind the board, over the middle of the board
-    where nothing stands deeper than 1.635. Its bottom edge tucks under a lip and it is held with tape (the two
-    hooks went 2026-10-19: nothing on the lid presses the cell). Its lead leaves the top end, turns in the gallery
-    above it and is taped to the midplate's bare back above J5 (the tape point, with a coil well beside it)
+  - the battery's pocket (x3): the cell lies in the lid's floor behind the board, over the middle of the board
+    where nothing stands deeper than 1.635, taped down. Nothing else holds it (2026-12-14: the walls, the end stop
+    and the lip went; the hooks on 2026-10-19). Its lead leaves the top end, turns in the gallery above it and is
+    taped to the midplate's bare back above J5 (the tape point, with a coil well beside it)
   - backstops: above the board's trimmed edge nothing is behind the midplate but the lid, so posts rise
     from the floor to hold it there (clear of it as printed with the lid home: BACKSTOP_TOP), none within 3.45 of
     the board's cut; a low fence (FENCE_TOP) runs along the top wall, 2.6 under the plate so two leads pass over it
@@ -33,8 +33,6 @@ import sidekeys
 from tub import usb_features, LOW_X0, LOW_X1
 
 RIM = 1.2
-BAY_WALL_TOP = P.BATT_FRONT - 0.6            # the bay's side walls hold the cell's edge up to 0.6 short of its face:
-                                             # bed 5.0, a whole layer (-0.5 was bed 5.1, a mid-plane)
 # The backstops and the top rib stop under the midplate's rear, as printed with the lid at its home (2026-10-13): on
 # the lid's layer grid, the line at least BACKSTOP_CLR under the plate's rear with the lid LID_HOME_DZ forward: 1.565,
 # 0.13 clear of a nominal panel's plate and 0.03 of the thickest's. They were drawn 0.1 behind it (1.70), which printed
@@ -69,51 +67,6 @@ RIBS = {'T30a': (0.8, 21.4, 29.4, 30.6), 'T30b': (28.5, 55.8, 29.4, 30.6),   # a
 
 def ribs():
     return [box(x0, x1, y0, y1, P.LID_FLOOR_IN - 0.1, RIB_TOP) for x0, x1, y0, y1 in RIBS.values()]
-
-
-def bay():
-    """The battery bay's solids: walls, the end stop, the bottom lip (no hooks since 2026-10-19). Returns (adds,
-    cuts, info)."""
-    c = P.BATT_POCKET_CLR
-    bx0, bx1 = P.BATT['x']
-    by0, by1 = P.BATT['y']
-    zf, zc = P.BATT_FRONT, P.BATT_FLOOR              # the cell's front face (at its max thickness), its floor
-    px0, px1, py0, py1 = bx0 - c, bx1 + c, by0 - c, by1 + c
-    t = P.BATT_WALL_T
-    root = zc - 0.1
-    adds, cuts = [], []
-    # left wall, low where SW7's body stands over it; right wall up to where the lead comes down; bottom wall.
-    # The top end stays open, so the lead can leave the cell anywhere along it and turn toward J5.
-    lo = P.BATT_WALL_LOW
-    y_side = by1 - 1.0
-    for a, b in ((py0 - t, lo['y'][0]), (lo['y'][1], y_side)):
-        adds.append(box(px0 - t, px0, a, b, root, BAY_WALL_TOP))
-    adds.append(box(px0 - t, px0, lo['y'][0], lo['y'][1], root, lo['top']))
-    adds.append(box(px1, px1 + t, py0 - t, P.BATT_RIGHT_WALL_TO, root, BAY_WALL_TOP))
-    tb = P.BATT_WALL_BOTTOM_T                         # thinner: it stands 0.45 clear of the ESP32 module's edge
-    adds.append(box(px0 - t, px1 + t, py0 - tb, py0, root, BAY_WALL_TOP))
-    # the top end's low wall: an end stop under the lead, so the cell cannot slide out from under the lip
-    es = P.BATT_END_STOP
-    adds.append(box(px0 - t, px1, by1 + es['clr'], by1 + es['clr'] + es['t'], root, zc + es['h']))
-    # bottom lip: the strip of board over the cell's bottom edge is bare but for a row of 0603 resistors
-    # (BATT_LIP['skip']), which it steps round. Its underside is 45 degrees (an overhang in the lid's print) and
-    # passes BATT_LIP['clr_z'] over the cell's face right at the cell's edge, reaching `over` past it.
-    L = P.BATT_LIP
-    z_edge = zf + L['clr_z']
-    z_w = z_edge - (by0 - py0)                         # the underside meets the wall's face lower, at 45 degrees
-    y_tip, z_tip = by0 + L['over'], z_edge + L['over']
-    prof = [(py0 - tb, root), (py0, root), (py0, z_w), (y_tip, z_tip), (y_tip, z_tip + L['t']), (py0 - tb, z_tip + L['t'])]
-    x_hi = min(px1 - 0.3, hw.bounds('U11')[0] - 0.3)   # its right end stops short of the charger (U11)
-    for a, b in ((px0 + 0.3, L['skip'][0]), (L['skip'][1], x_hi)):
-        adds.append(yz_prism(prof, a, b))
-    info = {'pocket': [round(v, 3) for v in (px0, px1, py0, py1)], 'z': [round(zc, 3), round(zf, 3)],
-            'floor_under_cell': P.BATT_FLOOR_T,
-            'lip': {'y': [round(py0, 3), round(y_tip, 3)], 'z_edge': round(z_edge, 3), 'z_top': round(z_tip + L['t'], 3),
-                    'skip_x': list(L['skip'])},
-            'end_stop': {'y': round(by1 + es['clr'], 3), 'top': round(zc + es['h'], 3),
-                         'lip_engagement_min': round(L['over'] - es['clr'], 3)},
-            'wall_top': round(BAY_WALL_TOP, 3), 'wall_low': lo}
-    return adds, cuts, info
 
 
 def backstops():
@@ -235,9 +188,7 @@ def build(keys=True):
     # the board's top-left, where H2's post was, is carried by a post in SW5's empty site
     for x, y, d in P.SUPPORT_POSTS:
         adds.append(zcyl(x, y, P.LID_FLOOR_IN - 0.1, P.PCB_REAR, d))
-    # the battery bay and the backstops
-    ba, bc, _ = bay()
-    adds += ba
+    # the backstops and the ribs (nothing holds the battery: its pocket places it and tape keeps it, 2026-12-14)
     adds += backstops()
     adds += ribs()
 
@@ -247,7 +198,7 @@ def build(keys=True):
 
     for a in adds:
         lid = lid.union(a)
-    for c in cuts + bc:
+    for c in cuts:
         lid = lid.cut(c)
     for c in joint.lid_cuts():
         lid = lid.cut(c)
@@ -279,7 +230,6 @@ def build(keys=True):
 if __name__ == '__main__':
     import time
     t0 = time.time()
-    print('bay', bay()[2])
     lid = build()
     print('lid solids', len(lid.solids().vals()), 'vol', round(lid.val().Volume(), 1), f'{time.time() - t0:.1f}s')
     cq.exporters.export(lid, str(hw.OUT / 'lid.stl'), tolerance=0.03, angularTolerance=0.15)

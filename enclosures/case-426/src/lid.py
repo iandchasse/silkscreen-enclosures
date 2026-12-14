@@ -4,8 +4,7 @@
     clamping the PCB; a third screw at the top centre closes the top edge
   - four posts support the PCB rear at H1/H2/H5/H6: H5's carries the locating pin, the other three
     are bored round the midplate's pins
-  - battery bay: two bridge springs press the pack lightly forward into the midplate's slot; they
-    stop short of the cell's right edge, where spare lead wound on the midplate's cleats runs
+  - nothing holds the battery: it lies in the board's notch, taped to the midplate (2026-12-14)
   - carries the lower part of the USB-C recess, the block that closes the port hole's lower edge,
     and the reset-pin guide
   - its rim is the closed groove the tub's tongue runs in, and thirteen latch arms reach up past the
@@ -70,11 +69,9 @@ def build(keys=True):
     # ceiling had nothing under it but the top wall. The boss is Ø6.2 up to the stepped bridge's top, except: no
     # further toward J6 (x 42.88) than it already reached (x 42.7); no nearer the end of the joint's inner lip
     # (x 37.0, y 112.4-113.25) than 0.6; and not into the groove past the lip (y > 113.25), where the tub's tongue
-    # ends. It also keeps 0.3 off the midplate's top battery cleat, whose cap hangs down to BAY['cleat_top'] just
-    # above the ceiling (under the cleat it stops 0.3 below the cleat: at the ceiling until 2026-10-13, a layer under it
-    # since the counterbores are 2.0 deep; there the counterbore's wall is the Ø5.0 boss's 0.4 for that layer). The wall
-    # the bridge's first layer lands on is then 0.95-1.0 thick. On +X, by J6 and the header opening, the wall stays
-    # 0.3-0.4 and still does not print: the square layer's wall there spans ~2 mm from this wall to the top wall.
+    # ends. The wall the bridge's first layer lands on is then 0.95-1.0 thick. On +X, by J6 and the header opening, the
+    # wall stays 0.3-0.4 and still does not print: the square layer's wall there spans ~2 mm from this wall to the top
+    # wall.
     # nodev (no J6, no opening): there that 0.4 wall printed a 0.15 mm2 scrap in mid-air at the stepped bridge's first
     # layer (z 2.0 as printed, x 42.5, y 113.1). So the Ø6.2 wall runs full round toward J6's place (1.0 thick there)
     # and on into the end of the lip's second top run (x 43.4), leaving no slot narrower than two lines (variants C6,
@@ -83,10 +80,7 @@ def build(keys=True):
         box(37.6, tx + 2.5 if P.DEV_HEADER else tx + TOP_CB_WALL_D, ty - 4, 113.25, P.LID_FLOOR_IN - 1, P.SEAM))
     if not P.DEV_HEADER:
         wall = wall.union(box(tx, P.TONGUE_RUNS['top'][1][0] + 0.05, 112.4, 113.25, P.LID_FLOOR_IN - 0.1, bridge_top))
-    cx0 = P.BATT['x'][1] + P.FENCE['clr']
-    cy1 = P.BAY['cleats'][1] + P.FENCE['len'] / 2 + P.BAY['cap']
-    under_cleat = min(z_cb, P.BAY['cleat_top'] - 0.3)
-    adds.append(wall.cut(box(cx0 - 0.3, cx0 + P.BAY['cleat_t'] + 0.3, ty - 5, cy1 + 0.3, under_cleat, P.SEAM)))
+    adds.append(wall)
     cuts += [zcyl(tx, ty, P.Z_BACK - 1, P.SEAM + 1, P.M2_CLEAR), *counterbore(tx, ty)]
 
     # PCB support posts. H1, H2 and (Rev H) H6 take the midplate's snap posts through the board, so
@@ -124,20 +118,6 @@ def build(keys=True):
     guide = guide.cut(box(rx, LOW_X1 + 1, ry - 0.6, ry + 0.6, lo, hi))
     guide = guide.cut(box(rx, P.RESET_LED_X1, ry - 1.5, ry + 1.5, hi + P.RESET_ROOF_LED, hi + P.RESET_ROOF + 0.1))
     adds.append(guide)
-
-    # battery bay
-    bx0, bx1 = P.BATT['x']
-    by0, by1 = P.BATT['y']
-    bz0 = P.BATT['z'][0]
-    # the midplate's slot locates the pack; the lid only presses it forward
-    spring_top = bz0 - 0.35
-    for sy in (91.0, 104.0):
-        sx0, sx1 = bx0 + 4.0, bx1 - 4.0
-        for px in (sx0, sx1):
-            adds.append(box(px - 1.5, px + 1.5, sy - 2.5, sy + 2.5, P.LID_FLOOR_IN - 0.1, spring_top))
-        adds.append(box(sx0, sx1, sy - 2.0, sy + 2.0, spring_top - 0.6, spring_top))
-        cx = (sx0 + sx1) / 2
-        adds.append(box(cx - 1.5, cx + 1.5, sy - 2.0, sy + 2.0, spring_top - 0.01, bz0 + 0.5))
 
     # joint: the rim's outer leg, the inner lip that closes the groove, and the latch arms
     import joint

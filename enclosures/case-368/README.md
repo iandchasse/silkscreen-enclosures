@@ -318,6 +318,9 @@ The wires are modelled as 1.0 mm wire on its straight route, lying on the deepes
 
 ## The battery bay (2026-10-19)
 
+*Since 2026-12-14 the walls, the end stop and the lip described here are gone: see* Stronger latches, no battery
+holders.
+
 **What was found.** The datasheet allows a 503035 5.3 mm thick; with two layers of tape on each face that is 6.02 mm
 (`params.BATT_ENV_T`). Under J7 that cell had 0.245 mm of air, and the lip and the two hooks left it only 5.40 mm, so
 even the old README's 5.2 mm cell with tape (5.56) did not fit under them. The lid could press the cell or its lead for
@@ -664,6 +667,20 @@ pinhole for both boards*); nothing here is a second design for the x3.
   switch and 57 / 64 / 69 / 74 % on the new one; the lid stays 0.345 mm off the LED. The check fails under 35 %, and fails the old
   tub and lid.
 - The tub and the lid change; **nothing is printed yet**.
+
+## Stronger latches, no battery holders (2026-12-14)
+
+Ian: the prongs broke very easily at the base, the seam could bow open without much force, and the battery holders only
+stood in the way of fitting the cell and of a pack that swells.
+
+- **Latches** (`params.SNAP`, `LATCH_PHASE`): a 45-degree gusset at each arm's root, on a pedestal widened to carry it
+  (0.8 all round); the barb catches 0.35 (was 0.45); the catch face is 35 degrees from flat (was 45). Model figures
+  (`mechanics.latches`): root strain 0.75 % (was 0.89), 10.8 N to pull each latch off (was 8.0).
+- **Battery:** the walls, the end stop and the bottom lip are gone. The pocket stays; the cell is taped.
+- **Read-backs**, each failing on the old design: every arm's root as laid is at least 1.8 across and 5.3 along
+  (`asprinted.latch_roots`); nothing of the lid stands round the cell's pocket (`bayread.bay_open`, which replaced the
+  lip's check).
+- **Not printed.** The strength of the new roots and the force to open are model figures.
 
 ## Screen bevel (the standard build, 2026-10-10)
 
@@ -1847,8 +1864,7 @@ empty above it, so thinning it would gain nothing. One printed layer (0.2 mm) un
 The bay takes a **503035**: 3.7 V, 500 mAh, JST PH2.0. It is the pack Rev K carried, modelled at
 31.1 × 37.2 × 5.18 mm with its wrap. Amazon sells the size as 5 × 30 × 37 mm, e.g. B07S84SBV3 ($7.99, about 50 mm of
 lead). **It must be at most 5.3 mm thick with up to two layers of tape on each face (6.02 mm), 30.5 wide, and 37.0 long with its
-protection board plus at most one layer of tape over each end** (the pocket is 31.7 wide; the end stop is 37.7 from its
-bottom wall). The lip and the board leave a cell of that size 0.445 mm of air under the microSD socket (J7). Check its polarity against the battery connector (J5) before connecting; Amazon PH2.0 packs are
+protection board plus at most one layer of tape over each end** (the pocket is 31.7 x 37.9). The board leaves a cell of that size 0.445 mm of air under the microSD socket (J7). Check its polarity against the battery connector (J5) before connecting; Amazon PH2.0 packs are
 not all wired the same way.
 
 **Why this cell, and why here.** The only place behind the board where a cell adds nothing but its own thickness
@@ -1862,13 +1878,10 @@ angle, its lead end within reach of the connector) found room for a 503035 only.
 | Liter 402050 (20 × 50 × 3.65) beside the board, across the top | 500 mAh | 10.3 deep, 118 tall | a 25 mm lead; over the ESP32 instead (Codex's layout) it is 12.8 mm |
 | LP203180 (2.0 × 31 × 80) over the ESP32 | 800 mAh | ≈10.7 deep, 107 tall | not on Amazon (battery makers, sample lots); one listing gives 3.2 mm with its protection board, which would make it 11.9 |
 
-**Retention.** The pack's bottom edge tucks under a lip (its underside 6.20 over the pocket's floor: 0.18 over a 6.02
-cell). The strip of board over it is bare but for a row of 0603 resistors, which the lip steps round. Push the pack
-to the right, and down only until it stops under the lip, and tape it down; nothing on the lid presses it (the two hooks went on
-2026-10-19: they pressed the cell and its lead). A 1.4 mm wall across the top end, below where any lead leaves the
-pack, stops it sliding out from under the lip, which keeps at least 0.4 mm over it. With the case closed the board
-lies 1.3 mm over the lower two-thirds of a 5.2 pack (0.1 until 2026-10-12): room for the charging wires, or for a
-pack that swells a little as it ages.
+**Retention.** The cell lies in a pocket 0.6 deep in the lid's floor: push it down and to the right and tape it down.
+Nothing else holds it (2026-12-14: the walls, the end stop and the lip are gone; the two hooks went on 2026-10-19). With
+the case closed the board lies 1.3 mm over the lower two-thirds of a 5.2 pack (0.1 until 2026-10-12): room for the
+charging wires, or for a pack that swells a little as it ages.
 
 **Lead.** Plug it into the battery connector (J5) with the lid stood up. The fixed run goes from the plug's back toward the cell, up past
 the board's rounded corner and onto the midplate's bare back above the plug. One strip of electrical tape, the tape
@@ -1989,8 +2002,8 @@ New in x3:
 5. **Board.** FPC through the board's slot into the display connector (J2; check the FPC's contact side against it
    first). Set the board onto the pins at mounting holes H2 and H6; they locate it, nothing clicks, so keep the stack face down until the lid is on.
 6. **Battery.** Check the pack: at most 5.3 mm thick with up to two layers of tape on each face, 30.5 wide and 37.0
-   long with its protection board (and one layer of tape over each end), lead end up. Tuck its bottom edge under the
-   lid's lip, push it to the right (and down only until it stops under the lip) and tape it down. Stand the lid up beside the case's top edge and
+   long with its protection board (and one layer of tape over each end), lead end up. Lay it in the
+   lid's pocket, push it down and to the right and tape it down. Stand the lid up beside the case's top edge and
    plug the lead into J5. Lay the lead on the midplate's bare back above the plug and hold it with one strip of tape
    at the tape point, coil any spare flat beside it, and let the free span run to the cell (*The battery*, Lead).
    Never lay it over the cell below the board's edge, and never round the posts.

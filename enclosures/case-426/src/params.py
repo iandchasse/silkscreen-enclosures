@@ -724,27 +724,9 @@ SNAP_INNER_CHAMFER = {(w, c): (0.4, 0.4) for w, cs in SNAPS.items() for c in cs}
 BATT = dict(x=(1.11, 38.31), y=(82.0, 113.1), z=(MID_REAR - 5.18, MID_REAR))
 BATT_MODEL_SHIFT = (0.30, 1.80, 0.61)     # from the site placement to this one
 BATT_CLR = 0.3
-FENCE = dict(t=0.8, len=2.0, z1=-1.0, clr=0.26, lead_in=0.4)   # battery rails on the midplate
-# Rev H battery bay: a slot, not a cage. The left rail is continuous and the right one is posts (the
-# lead leaves between them); both run out to the midplate's top edge, flared, so the cell can slide
-# in from there before the midplate goes into the tub. The bottom is a STOP only STOP_H tall instead of
-# Rev G's six 3 mm posts: J7's card mouth faces this edge 3.4 mm away, and the card travels 0.35-1.45
-# mm behind the board's rear face, so a low stop (z 1.0-2.0) lets it eject straight past once the cell
-# is out of the way.
-# Two of the right posts are also CLEATS: they stand past the cell's back, capped along Y, so a
-# long lead can be wound round them and let out again when the cell has to come out for a card.
-# Rev I (Ian: "some sort of overhang structure to secure it while it's seated, like a proper slot in").
-# The rails now reach past the cell's back and turn in over its edges:
-#   left      a continuous LIP along the rail, lip_over over the cell's edge, lip_z clear of its back
-#   right     the two plain posts become SNAPS: a 45-degree barb, snap_over over the edge, on a post
-#             thin enough to flex out of the way. Tuck the left edge under the lip and press the right
-#             side down and it clicks in; or slide it in from the top edge as before. To take it out
-#             - for the microSD card - lift the right side past the snaps and swing it out from the lip.
-# Every lip's underside is 45 degrees, so the midplate still prints without supports.
-# Rev J (Ian: the bottom-most peg is in the way when pulling the battery plug out). The lower cleat's cap
-# reached y 84.6, the plug's own edge, right where a thumbnail grips it on its way out of J5. The cleat
-# moves up 3.0 mm, which leaves 2.95 mm between the plug and the cap, and the lower snap moves up 1.5
-# to stay clear of it; the lead still leaves the cell above that snap, at y 96.8.
+# No rails, lip, snaps or cleats on the midplate and no springs on the lid (2026-12-14, Ian: the cell barely moves once
+# it is plugged in, and the holders only stood in the way of fitting it and of a pack that swells). The cell lies in the
+# board's notch, taped to the midplate.
 # ---- stack detents (Rev K) -------------------------------------------------------------------
 # Ian puts the display, the midplate and the PCBA together first and pushes that stack into the tub.
 # Until the lid was on nothing held it, so it slid in and out, and nothing said it was home - which
@@ -765,8 +747,6 @@ FENCE = dict(t=0.8, len=2.0, z1=-1.0, clr=0.26, lead_in=0.4)   # battery rails o
 MID_DETENT = dict(w=0.7, slot=0.5, len=6.2, bump=0.45, bump_len=1.6, tip_slot=0.5, lead=0.3,
                   spans={'right': [14.9, 85.3], 'left': [14.9, 86.0]},
                   depth=0.35, clr=0.3, z0=1.4, z1=3.35)
-BAY = dict(stop_h=1.0, flare=1.2, cleats=(89.5, 108.2), cleat_t=1.2, cleat_top=-4.6, cap=0.9, cap_h=0.4,
-           lip_over=0.9, lip_z=0.2, lip_t=0.32, snap_over=0.5, snaps=((92.0, 94.0), (103.0, 105.0)))
 
 # ---- light-strip variant (4.26in) ------------------------------------------------------------
 # Used only when LIGHT_STRIP (VARIANT, at the top). That build carries the Silkscreen light strip

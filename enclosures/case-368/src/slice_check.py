@@ -1638,6 +1638,10 @@ def as_printed(report):
     comm = [community.pins_laid(device_layers('midplate', report['midplate'], ends='round')),
             community.logo_laid(L['lid'], P.LOGO_BACK_WORDMARK, 'lid back wordmark', engraved=True),
             community.logo_laid(L['tub'], P.LOGO_CHIN, "tub chin (the old wordmark's place)", engraved=False, bed_high=True)]
+    # the latch arms' roots gusseted (2026-12-14); literal limits: the old arm was 1.3 across and 4.5 long there
+    arms = [(f"{wall} {'X' if wall == 'top' else 'Y'}{c:g}", c, joint.WALLS[wall]['face'], joint.WALLS[wall]['out'],
+             joint.WALLS[wall]['axis']) for wall, cs in P.SNAPS.items() for c in cs]
+    comm.append(A.latch_roots(L['lid'], arms, P.LATCH_ROOT_Z + 0.01, 1.8, 5.3))
     ok = bool(h['dz'] is not None and all(s['ok'] for s in screws) and ov['ok'] and all(l['ok'] for l in latches)
               and bay['ok'] and board['ok'] and usb['ok'] and reset['ok'] and all(c['ok'] for c in comm))
     return {'ok': ok, 'home': h, 'screws': screws, 'board': board, 'overlap': ov, 'latches': latches, 'bay': bay,

@@ -6,7 +6,8 @@ lines at their widths), put at the lid's as-printed home, not on the CAD:
 
   bay_air         the cell's air: over the pocket, from the pocket floor as printed to the lowest of the board's parts, the
                   midplate, the tub and the lid's own overhangs (the lip), less the cell's envelope. >= AIR_MIN.
-  lip_underside   the lip's underside over the pocket floor, along the cell's bottom edge: the cell must slide under it.
+  bay_open        nothing of the lid stands round or over the cell's pocket (2026-12-14: no walls, end stop or lip):
+                  within OPEN_MARGIN of the pocket nothing rises above the floor beside it.
   lead_reach      the battery lead is a limp string (10 % slack), plugged into J5 with the lid stood up at 90 degrees. From
                   every cell exit it reaches the tape point T on the midplate's back; every lid feature inside that reach
                   must leave two leads (LEAD_2) under whatever is over it, the coil well three, the fixed run (the plug up
@@ -42,7 +43,7 @@ ENV = getattr(P, 'BATT_ENV_T', 6.02)          # 503035: 5.3 + 4 x 0.18 (params.B
 LEAD_2 = 2.6                                  # two 1.3 mm leads side by side
 LEAD_3 = 3.9                                  # three
 AIR_MIN = 0.40                                # air over the cell's envelope (a layer of tape and a little)
-LIP_MIN = 6.17                                # the lip's underside over the floor: ENV + 0.15
+OPEN_MARGIN = 0.5                             # round the pocket: where the walls, the end stop and the lip stood
 CUT_TOP_MAX = -1.5                            # anything on the lid past the cut stays this low (the board's front face is -1.6)
 CUT_ZONE = (40.17, 60.0, hw.PCB_CUT_Y, hw.PCB_CUT_Y + 3.0)
 GAP_MIN = (0.30, 0.20)                        # backstops to the midplate: nominal panel, thickest panel
@@ -61,7 +62,6 @@ CELL = (P.BATT['x'][0], P.BATT['x'][1], P.BATT['y'][0], P.BATT['y'][1])
 AIR_ZONE = (6.98, 38.08, 56.6, 93.3)
 ZONES = {'under J7': (12.32, 28.76, 64.15, 79.15), 'under U9': (33.99, 36.79, 76.32, 79.22),
          'gallery': (6.98, 38.08, 80.8, 93.3)}
-LIP_SPANS = ((7.3, 13.8), (22.8, 37.6))
 # 'printed' counts cells of the rib's core (the box less RIB_SHRINK) under a line of the top layer, the lines taken flat-ended
 # as device_layers lays them: the sliced top layer has 0.1-0.3 gaps where its fill lines end, so a rib that prints to the top
 # reads 0.91-0.93 here (0.96-0.98 by the layer's own area); a rib that stops short reads 0. 0.85 leaves room for a re-slice.
@@ -255,14 +255,15 @@ def run(L, dz):
     out['bay_air'] = {'value': round(v - ENV, 3), 'at': [round(float(xb[i]), 1), round(float(yb[j]), 1)],
                       'need': f'>= {AIR_MIN} over a {ENV} cell', 'zones': zones, 'ok': bool(v - ENV >= AIR_MIN - 1e-9)}
 
-    # the lip's underside
-    lipm = np.zeros(X.shape, bool)
-    for a, b in LIP_SPANS:
-        lipm |= _zone(X, Y, a, b, 56.0, 56.1)
-    lipm &= np.isfinite(under) & np.isfinite(ft)
-    v, j, i = _argmin(under - ft, lipm)
-    out['lip_underside'] = {'value': round(v, 3), 'at': [round(float(xb[i]), 1), round(float(yb[j]), 1)],
-                            'need': f'>= {LIP_MIN}', 'ok': bool(v >= LIP_MIN - 1e-9)}
+    # nothing round or over the cell
+    g, c = OPEN_MARGIN, P.BATT_POCKET_CLR
+    zone = _zone(X, Y, CELL[0] - c - g, CELL[1] + c + g, CELL[2] - c - g, CELL[3] + c + g) & np.isfinite(top)
+    tv = np.where(zone, top - dz, np.nan)
+    j, i = np.unravel_index(np.nanargmax(tv), tv.shape)
+    most = P.LID_FLOOR_IN + LAYER / 2
+    out['bay_open'] = {'value': round(float(tv[j, i]), 3), 'at': [round(float(xb[i]), 1), round(float(yb[j]), 1)],
+                       'need': f'<= {most:.3f} within {g} of the pocket (no walls, end stop or lip)',
+                       'ok': bool(tv[j, i] <= most + 1e-9)}
 
     # the lead
     cell = _zone(X, Y, *CELL)
@@ -327,11 +328,11 @@ def run(L, dz):
 
 
 def midplane_ties():
-    """The bed height (top - Z_BACK) of every solid in the bay, the backstops, the ribs, and the logo's and the grooves'
+    """The bed height (top - Z_BACK) of the backstops, the ribs, and the logo's and the grooves'
     depths: none within TIE_TOL of a layer's mid-plane (0.1 + 0.2 k), where the slicer's choice flips between versions."""
     import lid
     rows = []
-    for nm, solids in (('bay', lid.bay()[0]), ('backstops', lid.backstops()), ('ribs', lid.ribs())):
+    for nm, solids in (('backstops', lid.backstops()), ('ribs', lid.ribs())):
         for k, s in enumerate(solids):
             rows.append((f'{nm}[{k}]', s.val().BoundingBox().zmax - P.Z_BACK))
     if P.LOGO_BACK:

@@ -1192,13 +1192,6 @@ def springs():
     out['midplate_spring']['travel_limit_mm'] = round(P.MID_T - midplate.SPRING_T, 3)
     if P.LIGHT_STRIP:
         out['foot_stop'] = foot_stop(mp_nominal)
-    # x3: the battery sits in the lid, under a lip, pushed into the bottom-right corner and taped (lid.bay)
-    b = lid.bay()[2]
-    out['battery_retention'] = {'lip_over_mm': P.BATT_LIP['over'],
-                                'lip_underside_over_floor_mm': round(b['lip']['z_edge'] - P.BATT_FLOOR, 3),
-                                'envelope_mm': P.BATT_ENV_T, 'end_stop': b['end_stop'],
-                                'note': 'the cell tucks under the bottom lip, pushed into the bottom-right corner, and is '
-                                        'held with tape; nothing on the lid presses it'}
     out['side_keys'], out['side_key_stop'] = side_keys()
     return out
 

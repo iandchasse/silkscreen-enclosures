@@ -111,11 +111,11 @@ BATT_ENV_T = round(5.3 + 4 * 0.18, 2)   # 6.02
 # the charging bodge wires a Rev 1.0 board needs (the GND wire lies on C6, 1.335 deep, under the pack). The lid's
 # back and floor drop LID_DROP (whole layers), all of it air between the pack and the board: 1.1 from J7, 1.3 from
 # C6. What holds the board and the pack stays where it was: the posts at Z 0, the screw heads' seats (M2_CB_DEPTH
-# + LID_DROP), the backstops, the latch arms (on a pedestal, LATCH_ROOT_Z) and, relative to the pack, its pocket,
-# lip and hooks (a pack of BATT_T_MAX still has 0.15 under them). The case is 12.7 (light strip 13.5), was 11.7.
+# + LID_DROP), the backstops, the latch arms (on a pedestal, LATCH_ROOT_Z) and, relative to the pack, its pocket
+# (the lip and hooks of the time are gone). The case is 12.7 (light strip 13.5), was 11.7.
 # 2026-10-19 (the bay study): the datasheet's 5.3 mm cell with two layers of tape on each face is 6.02 mm (BATT_ENV_T),
 # which left 0.245 of air under J7. LID_DROP 1.2 and LID_T 1.0 (five layers) give it 0.445; the case is 12.9 (light
-# strip 13.7). The lip is raised to clear that cell (BATT_LIP clr_z), the hooks are gone, and what holds the board
+# strip 13.7). The lip is raised to clear that cell (the lip went on 2026-12-14), the hooks are gone, and what holds the board
 # stays where it was (the posts at Z 0, the screws' seats, the backstops' ends, the latch arms' roots).
 LID_DROP = 1.2
 assert abs(LID_DROP / LAYER - round(LID_DROP / LAYER)) < 1e-9, 'LID_DROP: whole layers (the back prints on the bed)'
@@ -132,20 +132,8 @@ LID_T = 1.0                               # five layers (four until 2026-10-19),
                                           # LID_FLOOR_IN stays -7.435
 LID_FLOOR_IN = round(Z_BACK + LID_T, 3)   # -7.435 (was -6.435): the lid's floor round the cell's pocket
 BATT_POCKET_CLR = 0.3                     # plan clearance round the pack: the pocket is 31.7 x 37.9
-# retention (Rev I's battery slot, turned over): the cell's bottom edge tucks under a lip - the strip of board
-# over it is bare but for a row of 0603 resistors, which the lip steps round. Until 2026-10-19 two hooks held its
-# top end, where the board has been cut away; they are gone (they pressed the cell and its lead, and with the
-# lip raised to clear a 6.02 cell nothing on the lid presses it): the cell is pushed into the bottom-right
-# corner under the lip and taped down.
-# The top end is open for the lead but for a low wall (BATT_END_STOP) that keeps the cell from sliding out from
-# under the lip: 1.5 mm tall, it stays below the lead wherever it leaves the pack (at mid-thickness).
-BATT_LIP = dict(over=0.5, t=0.4, clr_z=0.95, skip=(13.9, 22.7))   # 2026-10-19: clr_z was 0.15 (a 5.2 cell); 0.95 clears
-                                          # the 6.02 cell by 0.15+ (at 1.0 the lip's top sat on a mid-plane)
-BATT_END_STOP = dict(clr=0.1, t=0.8, h=1.4)   # h was 1.5, which put its top on a mid-plane (bed 1.9)
-BATT_WALL_T = 0.8
-BATT_WALL_BOTTOM_T = 0.5
-BATT_WALL_LOW = dict(y=(70.9, 80.1), top=-4.8)            # under SW7's body (X <= 6.38, down to -4.493)
-BATT_RIGHT_WALL_TO = 78.0                 # the right wall stops short of the plug
+# No walls, end stop or lip round the cell (2026-12-14, Ian: the cell barely moves once it is plugged in, and they only
+# stood in the way of fitting it and of a pack that swells). The pocket places it and tape keeps it.
 # H2's lid post (Rev G-K) would stand in the bay. The board's top-left is carried instead by a post in SW5's
 # site, which is empty since DWN2 is left off (between its four pads).
 SUPPORT_POSTS = [(4.0, 61.5, 3.0)]

@@ -294,7 +294,7 @@ def later_moves(shapes, step=0.25, travel=10.0, min_vol=1e-3):
     """The parts that go in after the panel, moved along their way in (all from the back of the
     face-down tub, so along -Z from their seats):
       pcba_in  J1, SW11 and the side switches - the board's parts nearest the walls - against the
-               tub, the keys and the midplate; and the board past the battery bay
+               tub, the keys and the midplate
       lid_on   the lid (Rev J: with its side keys) against the midplate and the board's edge parts, and
                each side key against the tub: the key's block slides up its slot and the nub up the
                sliver's window. The latch barbs ride up the tub's wall by design (they flex), so the
@@ -332,19 +332,6 @@ def later_moves(shapes, step=0.25, travel=10.0, min_vol=1e-3):
             worst = _sweep(m, f, n, step)
             if worst[0] > min_vol:
                 rep['pcba_in'][f'{name} x {fname}'] = {'mm3': round(worst[0], 4), 'at_mm_below_seat': worst[1]}
-    # Rev H: the board itself past the midplate's battery bay, whose rails and cleats stand up
-    # through the board's notch within 0.3 mm of its edge (the snap posts, which pass through the
-    # holes by design, are outside this crop). The crop ends 3.2 past the cell, 1.7 past the bay's
-    # outermost cleat (x 45 until 2026-12-04, when a spring moved to x 44: its ridge's preload on
-    # the board is the design, interference.json's midplate x PCB, and not a bay contact)
-    bay = shapes['midplate'].val().intersect(box(-2.0, P.BATT['x'][1] + 3.2, 79.0, 112.0, -6.0, 3.0).val())
-    worst = (0.0, None)
-    for i in range(1, n + 1):
-        v = hwsol['PCB'].moved(cq.Location(cq.Vector(0, 0, -i * step))).intersect(bay).Volume()
-        if v > worst[0]:
-            worst = (v, round(i * step, 2))
-    if worst[0] > min_vol:
-        rep['pcba_in']['PCB x battery bay'] = {'mm3': round(worst[0], 4), 'at_mm_below_seat': worst[1]}
     # the lid: its latch arms stand 7 mm tall, up past the board's edge and the midplate's, and its side
     # keys rise past the parting line into the tub
     near = {r: hwsol[r] for r in ('PCB', 'J1', 'SW11', *hw.LEFT_SWITCHES, *hw.RIGHT_SWITCHES)}
@@ -2494,7 +2481,7 @@ def build_variant():
             ins['_later'] = lm
         (OUT / 'insertion.json').write_text(json.dumps(ins, indent=1))
         if _want('moves'):
-            print(f"PCBA in (J1, side switches, SW11, board past the bay): {lm['pcba_in'] or 'clear'}\n"
+            print(f"PCBA in (J1, side switches, SW11, ): {lm['pcba_in'] or 'clear'}\n"
                   f"lid on (with its side keys): {lm['lid_on'] or 'clear'}  ({time.time() - t0:.0f}s)")
     if _want('lid_close'):                              # the lid closing: the latch arms as the tongue bends them on
         import lid_close                                # the way in (2026-10-12: later_moves moves them unbent)

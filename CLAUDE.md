@@ -85,10 +85,12 @@ backstops 0.065 mm too tall. The method that caught each one:
    - `slice_check.board_posts` (4.26, a row of `as_printed`): the lid's board posts as laid, H1 +0.10 and H2 / H5 / H6 -0.10 from the
      board, and H5's pin at least 0.79 of full section into the board at home (2026-10-24, the bulge fix). It FAILs on cfce1c4's lid slice.
    - `lid_close.py` (latch arms bent on the way in).
+   - `asprinted.latch_roots` (both cases): every latch arm's root gusset as laid; the 4.26 also reads every latch's
+     dead band and `battery_free` (no holders on the midplate, no springs on the lid).
    - `slice_check.detent_join` and the crank free-swing check.
    - `case-426/src/configs_slice.py` (key layers, side-key zones, what each key stands on at the bed
      (`side_key_base`), and that the job starts on the skirt).
-   - `case-368/src/bayread.py`, run by `slice_check` (the battery bay: cell air, lip, lead reach, the cut zone, the
+   - `case-368/src/bayread.py`, run by `slice_check` (the battery bay: cell air, nothing round the pocket, lead reach, the cut zone, the
      backstops' gap, ribs, and `midplane_ties`, which fails any height that sits on a layer's mid-plane).
    - A new check must FAIL on the old design and PASS on the new one, shown both ways.
 6. **Measure walls in the built STL or the G-code, never from a plan.** A study said 0.70 mm round a new pilot; the
@@ -100,7 +102,7 @@ backstops 0.065 mm too tall. The method that caught each one:
 8. **Keep forces in the picture, not just interference.**
    - The midplate springs push the lid with about 10 N.
    - The 3.68 lid gives 0.27 mm per N at the back's centre.
-   - Latches let go at about 0.45 mm of lift.
+   - Latches let go at about 0.35 mm of lift (0.45 before 2026-12-14).
    - Plate-file settings can't stiffen the lid: its back and pocket floor already print 100% solid.
 9. **Give every diagnosis a skeptic.** Re-derive it independently with your own scripts from the G-code. Mark a claim
    confirmed only with your own evidence, unproven when the evidence is thin. Then give Ian the one cheap test or

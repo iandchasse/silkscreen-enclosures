@@ -84,9 +84,8 @@ def battery_meshes():
     x0, x1, y0, y1, z0, z1 = plug_box()
     zc = (z0 + z1) / 2
     out = {'battery_cell': cell}
-    # Rev H: the leads leave between the midplate's right posts, drop behind the board's notch edge,
-    # run down outboard of the lower cleat and come into the plug from the notch side. Spare lead
-    # (a real pack's is longer than this) winds on the two cleats.
+    # Rev H: the leads leave the cell's right side, drop behind the board's notch edge, run down and come
+    # into the plug from the notch side. A real pack's spare lead lies wherever the lid can't pinch it.
     wires = []
     for (ex, ey), py, dx in (((38.06, 96.5), (y0 + y1) / 2 + 0.6, 0.0), ((37.06, 95.0), (y0 + y1) / 2 - 0.6, 0.75)):
         p0 = np.array([ex + sx, ey + sy, -1.8 + sz])

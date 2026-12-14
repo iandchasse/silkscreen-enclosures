@@ -904,6 +904,22 @@ pins of 0.7 / 0.8 / 0.9 / 1.0 mm on the old switch and 4 / 18 / 28 / 53 % on the
   fails the old tub and lid.
 - Nothing else moved. Both the tub and the lid change; **nothing is printed yet**.
 
+## Stronger latches, no battery holders (2026-12-14)
+
+Ian: the prongs broke very easily at the base, the seam could bow open without much force, and the battery holders only
+stood in the way of fitting the cell and of a pack that swells.
+
+- **Latches** (`params.SNAP`, `LATCH_PHASE`): a 45-degree gusset at each arm's root (0.8 round the inner face and both
+  ends, 0.3 on the wall side under the tongue); the barb catches 0.35 (was 0.45); the catch face is 35 degrees from
+  flat (was 45). Model figures (`mechanics.latches`): root strain 0.80 % (was 0.91), 5.9 N to pull each latch off
+  (was 3.9). The barbs are drawn 0.095 up, so that as sliced they meet their pockets at home with no play.
+- **Battery:** the midplate's slot (rails, lip, snaps, stop, cleats) and the lid's two springs are gone. The cell lies
+  in the board's notch, taped. The display springs are unchanged.
+- **Read-backs** (`slice_check.as_printed`, each failing on the old design): every arm's root as laid is at least 1.35
+  across and 5.3 along (`asprinted.latch_roots`); no midplate material behind the plate round the cell and nothing of
+  the lid up to it (`battery_free`). Every latch's dead band is read too.
+- **Not printed.** The strength of the new roots and the force to open are model figures.
+
 ## Bottom keys (Rev L): bell crank and sliding key
 
 **Status, 2026-09-27: modelled and checked in both builds, with the fixes from two independent checks
@@ -1154,7 +1170,7 @@ The wrong one shifts the key's rest height by ±0.48 mm.
    or behind the slots. If the key binds, the printer prints holes more than 0.20 small: raise both `KEY_CHIN_GAP`
    values (skin and pocket) by 0.05 and rebuild.
 1. **Prep:** make the rod in the rod jig and taper its tip; ream the 8 crank bores. Print two gates.
-2. **Display, then the midplate** with its battery, as §6 (steps 2, 4, 5).
+2. **Display, then the midplate**, as §6 (steps 2 and 4).
 3. **Support the tub face down** so the caps can hang out 2.4 mm: a spacer about 3 mm thick under the screen
    area, the chin over the table's edge, or a soft cloth. **From here keep the tub face down until the board is in
    (step 8).** Turned face up before that, the keys sink (up to 2.2 mm below the face once the rod is in, or fall
@@ -1720,8 +1736,8 @@ keep Rev K's window, 5.5 / 6.9 / 23.7; the chin was 22.7 in Rev K).
 | Part | What it does | Prints |
 |---|---|---|
 | tub | front half: screen bezel and pocket, chin with the bottom keys' guides and the cranks' rail, side walls down to the parting line, USB-C divot, reset pinhole | face down |
-| lid | back half: tray below the parting line, board posts, screw bosses, battery springs, the groove for the tub's tongue, 13 latch arms, and the five side keys | back face down |
-| midplate | 1 mm plate between screen and board: screen springs, board snap posts, battery slot, stack detents | screen side down |
+| lid | back half: tray below the parting line, board posts, screw bosses, the groove for the tub's tongue, 13 latch arms, and the five side keys | back face down |
+| midplate | 1 mm plate between screen and board: screen springs, board snap posts, stack detents | screen side down |
 | key-426 (×4) | bottom-row keys: slide toward −Z, held by two hooks in slots in the chin wall | on its -X end |
 | crank-T or crank-M (×4) | bell cranks on a filament rod: turn the press into the plungers' +Y push | on the pad end |
 | pcba-dummy | test stand-in for the board (optional) | board face down |
@@ -1776,7 +1792,8 @@ J2's centre and the front-light tail 0.54 mm right of J3's; the touch tail lands
 
 The site's 503035 model (`hardware/battery-connected-mm.stl`): 37.20 × 31.10 × 5.18 mm with its
 wrap and protection board. The case places it at x 1.11–38.31, y 82.0–113.1, z −3.18…2.0:
-- It stands in the board's notch, through the board plane, resting on the midplate.
+- It stands in the board's notch, through the board plane, resting on the midplate. Nothing holds it: tape it
+  (2026-12-14).
 - It is 1.25 mm clear of the notch's bottom edge and 0.3 mm under the tub's top wall.
 
 Its lead plugs into J5. The site's own placement overlaps the notch edge. Codex found this and moved
@@ -2076,8 +2093,6 @@ walls and floor. It carries:
 - **Screws:** the H3/H4 screws pass through it, the board and into the tub bosses. The top screw at
   (40.2, 112.8) goes lid to tub, between the battery's corner and J6. The heads' counterbores print
   with no supports (§5.8 Screws).
-- **Two bridge springs** that press the battery lightly forward: about 0.8 N at the nominal pack,
-  0.3–1.3 N across ±0.3 mm of pack thickness.
 - **USB-C:** the block that rises into the notch under the port hole.
 - **Reset:** a roofed guide that carries a pin from the tub's hole onto SW11, for both board versions (§5.10).
 - **Back:** the book icon, and three shallow grip grooves across the back's lower edge.
@@ -2247,7 +2262,7 @@ as drawn (0.105 mm of gap on Rev 1.03). The cases are still built from the froze
 
 Rev L replaced Rev K's rocker keys with a bell crank and a sliding key: see [Bottom keys (Rev L)](#bottom-keys-rev-l-bell-crank-and-sliding-key) near the top of this file.
 
-### 5.8 Midplate: screen springs, board capture, battery slot, stack detents
+### 5.8 Midplate: screen springs, board capture, stack detents
 
 `src/midplate.py`. The midplate is a flat 1 mm plate between the screen and the board. It backs the glass
 from y 9.6 up (7.6 until 2026-12-04: the 2.0 gives the screen's ribbons more room under the glass).
@@ -2279,19 +2294,8 @@ from y 9.6 up (7.6 until 2026-12-04: the 2.0 gives the screen's ribbons more roo
     board in Z until the lid is on: keep the stack face down.
   - **It locates, it does not clamp.** With the lid on, the board sits on the lid's posts, as before. H5's pin sets
     X and Y at the top end.
-- **Battery slot:**
-  - The slot is on the plate's back and stands up through the board's notch. A continuous left rail
-    has a lip 0.9 mm over the cell's edge, 0.2 mm off its back.
-  - On the right, two posts are 45° snap barbs, 0.5 mm over the other edge. Tuck the left edge under
-    the lip and press the right side down, or slide the cell in from the plate's flared top edge.
-  - Two more right-hand posts are **cleats** (y 89.5 and 108.2, 18.7 mm apart), capped along their
-    length, for winding spare lead. The lower one sits 3 mm clear of J5's plug, so a thumbnail can
-    get at the plug.
-  - The **bottom stop** is only 1 mm tall (z 1.0–2.0). It sits in front of the board's rear face,
-    1.35 mm clear of where the card travels, so the microSD card ejects past it once the cell is
-    swung aside.
-  - The tub's top wall closes the slot 0.3 mm above the cell.
-  - Every lip and barb has a 45° underside, so the plate prints without supports.
+- **No battery slot** (since 2026-12-14; a slot with a lip, two snaps and two cleats before). The plate behind the
+  cell stays solid; the cell is taped.
 - **Stack detents (Rev K):**
   - At four places (right y 14.9 and 85.3, left 14.9 and 86.0) the plate's edge is a spring strip:
     0.7 mm of the 1 mm plate, cut free by a 0.5 mm slot behind it and across its tip, so it bends
@@ -2320,8 +2324,7 @@ from y 9.6 up (7.6 until 2026-12-04: the 2.0 gives the screen's ribbons more roo
   square for those two layers (0.4 mm).
 - The top screw's boss is Ø5.0, which left only 0.4 of wall round its counterbore, too thin for the
   slicer to print, so the ceiling had nothing under it. Up to the bridge's top the boss is Ø6.2 on
-  the sides where there is room (not toward J6, not into the joint's groove, 0.3 clear of the
-  midplate's top battery cleat), so the bridge lands on a
+  the sides where there is room (not toward J6, not into the joint's groove), so the bridge lands on a
   1.0 wall. On its J6 side the wall stays 0.3–0.4 and does not print; the square layer's wall there
   spans about 2 mm between the thick wall and the top wall.
 - H3 and H4 clamp the lid, board and tub bosses together at the bottom edge; the top screw closes
@@ -2456,18 +2459,17 @@ board is at risk.
    through the opening in the pocket's bottom wall. Nothing narrower than the pocket is in its way.
 3. The four bottom keys, cranks, rod and its gate: see [Bottom keys](#assembly-tub-face-down) (Rev L). The
    keys and cranks can also go in after the midplate.
-4. Battery into the midplate's slot: left edge under the lip, press the right side down past the
-   two snaps. Or slide it in from the plate's top edge.
-5. Midplate onto the back of the display; it clicks in at its four detents.
-6. PCBA in:
+4. Midplate onto the back of the display; it clicks in at its four detents.
+5. PCBA in:
    - Feed the tails through the board slot into the display, frontlight and touch connectors (J2, J3, J4).
    - Set the board onto the three pins (through mounting holes H1, H2, H6); they locate it, nothing clicks, so keep the
      stack face down until the lid is on. The plungers pass the
      cranks' noses (the cranks hang clear in the face-down tub).
-   - Plug the battery into the battery connector (J5) and wind any spare lead round the two cleats.
+6. Battery: lay the cell in the board's notch, flat on the midplate, and tape it down. Plug it into the battery
+   connector (J5) and lay any spare lead where the lid can't pinch it.
 
-   **Or, instead of steps 5 and 6:** put the display, the midplate with its battery, and the PCBA
-   together first, and push that stack in until the midplate clicks at its detents.
+   **Or, instead of steps 4 to 6:** put the display, the midplate, the PCBA and the taped battery together first,
+   and push that stack in until the midplate clicks at its detents.
 7. Lid on. As it goes on:
    - each side key slides up its slot, its nub up the window beside its switch
    - the tongue drops into the groove
@@ -2475,8 +2477,7 @@ board is at risk.
    - thirteen latches click
 8. Three M2×10 socket head cap screws from the back (pan heads also fit).
 
-**MicroSD card:** screws out and lid off. Unwind the lead, lift the cell's right side past its snaps
-and swing it out from under the lip; it stays on its lead. Push the card, and it ejects and pulls free.
+**MicroSD card:** screws out and lid off. Peel the cell's tape and lift it aside; it stays on its lead. Push the card, and it ejects and pulls free.
 
 **Taking it apart:** as above, then lift the board off the pins while holding
 the midplate down through the battery notch (it was 13 N a snap post until 2026-10-23).
@@ -2494,7 +2495,7 @@ switch pressed. The bottom keys have no gap face up (each rests on its crank, an
 |---|---|---|
 | tub | face down | every inward surface facing the screen is on the bed or ≤ 45° |
 | lid | back face down | the side keys stand on the bed; the book icon and the wordmark print as 0.4 mm gaps in the first layers; the floor under them stays 0.8 thick (two-colour logo switched on: the gaps are filled by filament 2); supports under the side keys' hinge notches only (below) |
-| midplate | screen side down | springs are short bridges; lips and the battery slot's barbs have 45° undersides; the board pins stand up from the plate (rounded tip); every slot is 0.5 mm so first-layer squash can't close it |
+| midplate | screen side down | springs are short bridges; the board pins stand up from the plate (rounded tip); every slot is 0.5 mm so first-layer squash can't close it |
 | bottom keys (`key-426`) | on its -X end (+X up) | the -X hook on the 2-layer raft (since 2026-10-06), the +X hook's -X face a 45° lead; no supports; elephant-foot compensation 0 (per object) |
 | cranks | on the pad end, +Y up | every −Y face ≥ 45°; on a 2-layer raft (since 2026-10-06) |
 | pcba-dummy | board face down | the dev header's (J6's) 1.9 mm overhang prints unsupported |
@@ -2525,7 +2526,6 @@ switch pressed. The bottom keys have no gap face up (each rests on its crank, an
 - Rev I's slices stand for the rest:
   - the USB-C floor is one continuous line
   - the latch barbs print to 0.47 mm (0.45 designed)
-  - the battery lip and snaps are plain walls
   - (Rev K's bottom-key spring arm is gone; the Rev L keys and cranks are read back by `slice_check.py`)
 
 ---
@@ -2792,8 +2792,6 @@ open to a taller button face or supports. "A functional button is better than a 
   layouts](#side-key-layouts--leftkeys--rightkeys--upperkeys-any-base), [Builds](#builds-32-configurations-from-four-choices)).
 
 **To measure before printing**
-- **The real battery pack:** the lip and snaps sit 0.2 mm off the model's back, so a pack much
-  thicker than 5.2 mm won't go under them.
 - **The panel's thickness,** and the switches' travel.
 - **The ribbons:** the folds assume R0.65; the drawing gives none.
 - **USB cables:** overmolds up to 11.5 × 6.16 mm fit, and a plug seats about 0.17 mm short. Try them

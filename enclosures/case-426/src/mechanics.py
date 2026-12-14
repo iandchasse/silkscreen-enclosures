@@ -1108,9 +1108,6 @@ def springs():
                               for d in (-0.2, 0.0, 0.2)}
     out['midplate_spring']['count'] = len(midplate.SPRINGS)
     out['midplate_spring']['travel_limit_mm'] = P.MID_T - midplate.SPRING_T
-    bx0, bx1 = P.BATT['x']
-    L = (bx1 - 4.0) - (bx0 + 4.0)
-    out['battery_spring'] = {f'{d:+.1f}mm_pack': bridge(L, 4.0, 0.6, max(0.0, 0.5 + d)) for d in (-0.3, 0.0, 0.3)}
     out['side_keys'], out['side_key_stop'] = side_keys()
     return out
 
