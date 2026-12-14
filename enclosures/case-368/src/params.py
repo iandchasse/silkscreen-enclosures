@@ -705,8 +705,13 @@ SNAPS = {'left': [12.0, 26.0, 39.5, 54.0, 68.5, 83.0], 'right': [12.0, 24.0, 54.
 # before home): today's bent arm clears it by 0.16. So the arm is thicker only below the board: 1.3 at its root,
 # straight to today's section (0.79) at Z -0.5 ('mid'), today's taper above, so from the board up (Z 0 to its top)
 # it is today's arm. Pull-off 4.8 -> 8.0 N an arm, push-on 3.3 -> 5.45 N, root strain 0.90 -> 0.89 %.
-SNAP = dict(w=4.5, gap=0.1, barb=0.55, t_root=1.3, t_tip=0.7, mid=(-0.5, 0.79), catch=1.5, flat=0.2, lead_deg=35.0,  # x3: thicker, the arms are 8.6 long
-            gap_ends=1.0, pocket=0.6, notch=1.6)
+SNAP = dict(w=4.5, gap=0.1, barb=0.45, t_root=1.3, t_tip=0.7, mid=(-0.5, 0.79), catch=1.5, flat=0.2, lead_deg=35.0,  # x3: thicker, the arms are 8.6 long
+            face_deg=35.0, gap_ends=1.0, pocket=0.6, notch=1.6, gusset=0.8, gusset_out=0.8, pocket_top=2.635)
+# 2026-12-14, Ian: the arms broke off at their roots, and the seam could bow open. Printed standing, an arm breaks
+# between two layers, at the sharp corner on its root. Now: 45-degree gussets there (gusset inside and on both ends,
+# gusset_out on the wall side, under the tongue), the barb catches 0.35 (was 0.45, so the arm bends less), and the
+# catch face is face_deg from flat (was 45: it holds harder for the same arm). pocket_top is the pocket's roof, left
+# where it was for the 0.55 barb.
 # notch (2026-10-12, was 0.7): the midplate's edge steps back this far where each arm passes it. On the way in the
 # barb rides the tongue and the sliver and bends its arm inward by its engagement (0.45; about 0.53 at the arm's
 # top) until it drops into its pocket just before home. Bent, a 0.7 notch left the arm's flat top 0.42 over the
@@ -726,7 +731,7 @@ LATCH_ROOT_Z = round(LID_FLOOR_IN + 1.0 - 0.1, 3)         # -6.535: the arms sta
 # reaches (build._designed). The pocket is unchanged (joint.pocket_profile); the arm and its flat are 0.2 lower.
 # slice_check reads every latch's dead band from home (asprinted.latch). Only together with the backstops' fix
 # (lid.BACKSTOP_TOP): with the backstops still proud, the lid would stop short and the barbs could not drop in.
-LATCH_PHASE = -LAYER
+LATCH_PHASE = -0.095                      # 2026-12-14 (was -LAYER), for the 35-degree face: the same rule
 # Light strip: the left wall's Y-83 arm (Y 80.75..85.25) stands under the hand-folded pair, and its inner top corner
 # met the folded LED D1 when the bar lies against the wall (the stop ribs not printed): with a 0.9 LED or a stack
 # 0.045 over nominal, in CAD and as printed, seated and while the lid snaps on. Its inner top corner is chamfered

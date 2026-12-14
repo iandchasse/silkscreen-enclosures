@@ -101,7 +101,7 @@ def latch_arms(lid_m, tub_m, mid_m, pcb_m):
         for c in cs:
             L, T = _section(lid_m, wall, c), _section(tub_m, wall, c)
             M, B = _across(mid_m, wall, c), _across(pcb_m, wall, c)
-            arm = L.intersection(sbox(-(S['barb'] + 0.45), z_root + 0.02, S['gap'] + S['t_root'] + 0.4, h['z_top'] + 1.0))
+            arm = L.intersection(sbox(-(S['barb'] + 0.45), z_root + 0.02, S['gap'] + S['t_root'] + S['gusset'] + 0.4, h['z_top'] + 1.0))
             rings = [np.asarray(Polygon(p.exterior.coords).segmentize(0.05).exterior.coords)
                      for p in getattr(arm, 'geoms', [arm]) if p.area > 1e-4]
             ztop = max(r[:, 1].max() for r in rings)

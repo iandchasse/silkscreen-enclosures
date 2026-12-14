@@ -686,12 +686,21 @@ TONGUE_RUNS = {'left': [(_A0, 111.9)], 'right': [(_A0, 34.25), (48.35, 111.9)],
 SNAPS = {'left': [12.0, 26.0, 39.5, 54.0, 68.5, 83.0, 102.0], 'right': [12.0, 24.0, 54.7, 68.5, 82.3, 100.3]}
 #   catch     z of the barb's retaining face at its tip (the flat runs from here up `flat`)
 #   lead_deg  the barb's lead-in, from vertical: 35 degrees goes on at two-thirds the force it takes
-#             to pull off (the retaining face is 45); its tip then stands at z 2.49, under the panel
+#             to pull off (with face_deg 45, before 2026-12-14); the arm's tip stands under the panel
+#   face_deg  the barb's catch face, from flat
 #   barb      how far the barb stands off the arm; it catches barb - gap
 #   pocket    pocket depth into the wall
 #   notch     how far the midplate's edge steps back at each latch
-SNAP = dict(w=4.5, gap=0.1, barb=0.55, t_root=0.85, t_tip=0.6, catch=1.5, flat=0.2, lead_deg=35.0,
-            gap_ends=1.0, pocket=0.6, notch=0.85)
+SNAP = dict(w=4.5, gap=0.1, barb=0.45, t_root=0.85, t_tip=0.6, catch=1.5, flat=0.2, lead_deg=35.0, face_deg=35.0,
+            gap_ends=1.0, pocket=0.6, notch=0.85, gusset=0.8, gusset_out=0.3, pocket_top=2.635)
+# 2026-12-14, Ian: the arms broke off at their roots, and the seam could bow open. Printed standing, an arm breaks
+# between two layers, at the sharp corner on its root. Now: 45-degree gussets there (gusset inside and on both ends,
+# gusset_out on the wall side, under the tongue), the barb catches 0.35 (was 0.45, so the arm bends less), and the
+# catch face is face_deg from flat (was 45: it holds harder for the same arm). pocket_top is the pocket's roof, left
+# where it was for the 0.55 barb.
+# The barbs are drawn LATCH_PHASE above the pockets' catch line: the middle of the range in which, sliced, each barb
+# meets its pocket at the lid's as-printed home, with no play and nothing in the way (asprinted.latch, slice_check).
+LATCH_PHASE = 0.095
 # notch and SNAP_INNER_CHAMFER (2026-10-12; the notch was 0.7 and the arms' tops square): the lid closed only under the
 # screws' force. Over the last ~7 mm each barb rides the tub's tongue, which bends its arm 0.45 inward (0.54 at its
 # top) until the barb drops into its pocket 0.1 before home. Bent, every arm's flat top landed on the midplate's back

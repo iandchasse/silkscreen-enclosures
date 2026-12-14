@@ -1425,21 +1425,29 @@ def latches():
     _, h = joint.snap_profile()                   # the lid's barb, drawn params.LATCH_PHASE under its pocket's catch
     _, h0 = joint.snap_profile(phase=0.0)         # the pocket's
     L = h['z_c'] - h['z_root']                    # the barb's load acts at its retaining face
-    pts0, _ = joint.snap_profile()
-    inner = sorted((z, -d - S['gap']) for d, z in pts0[5:])      # the arm's thickness along its inner face
-    inner_z, inner_t = [a for a, _ in inner], [b for _, b in inner]
     y = S['barb'] - S['gap']                      # the arm bends by the barb's engagement
+    zb = P.LATCH_ROOT_Z + 0.01                                       # where the root gussets stand
+
+    def section(z):                               # the arm's thickness and width at z, the root gussets included
+        inside = max(0.0, S['gusset'] - (z - zb))
+        outside = max(0.0, S['gusset_out'] - (z - zb))
+        return joint.arm_thickness(z) + inside + outside, S['w'] + 2 * inside
     n = 400
     comp = 0.0
     for i in range(n):
         s = (i + 0.5) * L / n
-        t = float(np.interp(h['z_root'] + s, inner_z, inner_t))   # replaces the linear t_root -> t_tip over L
-        comp += (L - s) ** 2 / (E * S['w'] * t ** 3 / 12) * (L / n)
+        t, w = section(h['z_root'] + s)
+        comp += (L - s) ** 2 / (E * w * t ** 3 / 12) * (L / n)
     F = y / comp                                  # transverse force at full deflection
-    strain = 6 * F * L / (S['w'] * float(np.interp(h['z_root'], inner_z, inner_t)) ** 2) / E
+    strain = 0.0                                  # the largest nominal surface strain up the arm (the gusset moves it
+    for i in range(n):                            # off the corner at the root)
+        s = (i + 0.5) * L / n
+        t, w = section(h['z_root'] + s)
+        strain = max(strain, 6 * F * (L - s) / (w * t ** 2) / E)
     lead = math.radians(S['lead_deg'])
     push = F * (math.tan(lead) + MU) / (1 - MU * math.tan(lead))
-    pull = F * (1 + MU) / (1 - MU)                # 45-degree retaining face
+    T = math.tan(math.radians(S['face_deg']))
+    pull = F * (1 + MU * T) / (T - MU)            # the retaining face, face_deg from flat
     n = sum(len(v) for v in P.SNAPS.values())
     # light strip: the Y-83 arm's inner top chamfer (params.SNAP_INNER_CHAMFER) is above the barb's catch, where the
     # barb's load puts no moment into the arm, and leaves the barb's points as they are: the figures above hold for it
@@ -1455,7 +1463,7 @@ def latches():
             'root_strain_pct': round(100 * strain, 2), 'root_stress_MPa': round(strain * E, 1),
             'push_on_N_each': round(push, 2), 'pull_off_N_each': round(pull, 2), 'count': n,
             'push_on_N_all': round(push * n, 1), 'pull_off_N_all': round(pull * n, 1),
-            'pocket_z': [round(h0['catch_low'] - 0.1, 2), round(h0['z_top'] + 0.15, 2)], 'inner_top_chamfer': cham,
+            'pocket_z': [round(joint.pocket_profile()[0][1], 2), round(S['pocket_top'], 2)], 'inner_top_chamfer': cham,
             'barb_phase_mm': P.LATCH_PHASE,
             'checks': {'pull-off >= 7.5 N an arm': bool(pull >= 7.5), 'root strain <= 1.0 %': bool(strain <= 0.010)},
             'rev_h': {'catch_mm': 0.2, 'backed': '3 of 11', 'note': '8 of 11 pulled on an unbacked 0.8 mm sliver'},

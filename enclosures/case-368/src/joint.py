@@ -32,6 +32,7 @@ it, which also keeps their bending strain low, and the midplate's edge is notche
 pass it.
 """
 import math
+import cadquery as cq
 import params as P
 import hw
 import body
@@ -137,13 +138,14 @@ def snap_profile(chamfer=None, phase=None):
     z_c = S['catch'] + (P.LATCH_PHASE if phase is None else phase)   # bottom of the flat
     z_flat = z_c + S['flat']                                     # top of the flat
     z_top = z_flat + b / math.tan(math.radians(S['lead_deg']))
+    rise = b * math.tan(math.radians(S['face_deg']))             # the catch face's height
     z_root = P.LATCH_ROOT_Z                                      # on its pedestal (lid_adds) since LID_DROP
-    pts = [(-g, z_root), (-g, z_c - b), (-g + b, z_c), (-g + b, z_flat), (-g, z_top),
+    pts = [(-g, z_root), (-g, z_c - rise), (-g + b, z_c), (-g + b, z_flat), (-g, z_top),
            (-g - S['t_tip'], z_top)]
     if S.get('mid'):                       # thick only below the board (params.SNAP): the inner face's kink (z, thickness)
         pts.append((-g - S['mid'][1], S['mid'][0]))
     pts.append((-g - S['t_root'], z_root))
-    h = {'z_top': z_top, 'z_flat': z_flat, 'z_c': z_c, 'z_root': round(z_root + 0.1, 3), 'catch_low': z_c - b}
+    h = {'z_top': z_top, 'z_flat': z_flat, 'z_c': z_c, 'z_root': round(z_root + 0.1, 3), 'catch_low': z_c - rise}
     if chamfer:
         ch, cv = chamfer
         (d5, z5), (d6, z6) = pts[5], pts[6]                     # inner top corner; the inner face runs down to the root
@@ -155,18 +157,54 @@ def snap_profile(chamfer=None, phase=None):
     return pts, h
 
 
+def _frustum(wall, z0, rect0, z1, rect1):
+    """Ruled solid between two rectangles ((d0, d1), (a0, a1)), wall frame, at z0 and z1."""
+    w = WALLS[wall]
+
+    def ring(z, rect):
+        (d0, d1), (a0, a1) = rect
+        u0, u1 = sorted((w['face'] + w['out'] * d0, w['face'] + w['out'] * d1))
+        pts = [(u0, a0), (u1, a0), (u1, a1), (u0, a1)]
+        if w['axis'] == 'x':
+            pts = [(a, u) for u, a in pts]
+        return cq.Wire.makePolygon([cq.Vector(x, y, z) for x, y in pts], close=True)
+    return cq.Workplane('XY').add(cq.Solid.makeLoft([ring(z0, rect0), ring(z1, rect1)], True))
+
+
+def arm_thickness(z):
+    """The latch arm's thickness at height z (its inner face, snap_profile)."""
+    pts, _ = snap_profile()
+    inner = sorted((zz, -d - P.SNAP['gap']) for d, zz in pts[5:])
+    for (z0, t0), (z1, t1) in zip(inner, inner[1:]):
+        if z <= z1:
+            return t0 + (t1 - t0) * max(0.0, z - z0) / (z1 - z0)
+    return inner[-1][1]
+
+
+def root_gussets(wall, c, w, z_base):
+    """The 45-degree fillets at a latch arm's root, standing on z_base (params.SNAP gusset, gusset_out): one solid
+    round the inner face and both ends, one on the wall side, under the tongue."""
+    S = P.SNAP
+    g, k, o = S['gap'], S['gusset'], S['gusset_out']
+    a0, a1 = c - w / 2, c + w / 2
+    foot = ((-g - arm_thickness(z_base) - k, -g), (a0 - k, a1 + k))
+    inside = _frustum(wall, z_base, foot, z_base + k, ((-g - arm_thickness(z_base + k), -g), (a0, a1)))
+    outside = _prism(wall, a0, a1, [(-g, z_base - 0.1), (-g + o, z_base - 0.1), (-g + o, z_base), (-g, z_base + o)])
+    return [inside, outside]
+
+
 def pocket_profile():
-    """Pocket in the wall's inner face for a latch barb, SNAP['pocket'] deep, with a 45-degree catch
-    face 0.1 mm below the return face of a barb at SNAP['catch'] with the lid at its CAD position (since 2026-10-13
+    """Pocket in the wall's inner face for a latch barb, SNAP['pocket'] deep, with a catch face at SNAP['face_deg']
+    0.1 mm below the return face of a barb at SNAP['catch'] with the lid at its CAD position (since 2026-10-13
     the barb is drawn params.LATCH_PHASE lower, so that the two meet at the lid's as-printed home). Rev I: it starts
     above the side keys' slots (TAB_Z[1] + TAB_SLOT_CLR), so there is solid wall behind it wherever it is."""
     S = P.SNAP
     g, b = S['gap'], S['barb']
-    _, h = snap_profile(phase=0.0)                                # the pocket's catch line (the barb: LATCH_PHASE under)
+    T = math.tan(math.radians(S['face_deg']))
     tip = S['pocket']
-    z0 = h['z_c'] - b + g - 0.1                                   # catch line meets the wall face
+    z0 = S['catch'] + (g - b) * T - 0.1                           # catch line meets the wall face
     assert z0 > P.TAB_Z[1] + P.TAB_SLOT_CLR + 0.1, z0
-    return [(-0.4, z0 - 0.4), (tip, z0 + tip), (tip, h['z_top'] + 0.15), (-0.4, h['z_top'] + 0.15)]
+    return [(-0.4, z0 - 0.4 * T), (tip, z0 + tip * T), (tip, S['pocket_top']), (-0.4, S['pocket_top'])]
 
 
 def latch_spans(wall):
@@ -229,9 +267,11 @@ def lid_adds():
             # LID_DROP: the arm stands on a pedestal as wide as it, from the (lower) floor up to its old root, run
             # out to the rim's leg across the groove's floor (the tongue's tip stays 0.98 above it), so the arm's
             # root is as stiff as before and its length, forces and strain are unchanged (mechanics.latches)
-            if P.LATCH_ROOT_Z > z_root + 1e-6:
-                adds.append(_box(wall, c - w / 2, c + w / 2, -S['gap'] - S['t_root'], J['t'] + clr + 0.5, z_root,
-                                 P.LATCH_ROOT_Z + 0.01))
+            top = P.LATCH_ROOT_Z + 0.01
+            k = S['gusset']
+            adds.append(_box(wall, c - w / 2 - k, c + w / 2 + k, -S['gap'] - arm_thickness(top) - k, J['t'] + clr + 0.5,
+                             z_root, top))
+            adds += root_gussets(wall, c, w, top)
     return adds
 
 
