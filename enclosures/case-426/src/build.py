@@ -2171,10 +2171,11 @@ def _wall_band(side, y0, y1):
     return box(x[0], x[1], y0, y1, P.Z_BACK - 1.0, SIDE_ZCAP).val()
 
 
-def plain_wall(shape, side, y0, y1, step=0.5):
+def plain_wall(shape, side, y0, y1, step=0.5, adds=()):
     """shape's wall band (_wall_band) over y0..y1 against the plain wall: the band's section at SIDE_PLAIN_Y extruded
-    over y0..y1. Two ways: the cut both ways (each must be empty), and the section's area every `step` (each must be
-    the plain one's). Pass: both, or, when the cut failed (it came back as a whole operand), the sections."""
+    over y0..y1, plus `adds` (what stands in the band there that no key made). Two ways: the cut both ways (each must be
+    empty), and the section's area every `step` (each must be the plain one's). Pass: both, or, when the cut failed (it
+    came back as a whole operand), the sections."""
     from OCP.BRepPrimAPI import BRepPrimAPI_MakePrism
     from OCP.gp import gp_Vec
     yr = SIDE_PLAIN_Y[side]
@@ -2187,6 +2188,10 @@ def plain_wall(shape, side, y0, y1, step=0.5):
         p = cq.Shape.cast(BRepPrimAPI_MakePrism(f.moved(cq.Location(cq.Vector(0, y0 - (yr - 0.5), 0))).wrapped,
                                                 gp_Vec(0, y1 - y0, 0)).Shape())
         pr = p if pr is None else pr.fuse(p)
+    for a in adds:
+        part = a.intersect(_wall_band(side, y0, y1))
+        if part.Volume() > 1e-9:
+            pr = pr.fuse(part)
     seg = shape.intersect(_wall_band(side, y0, y1))
     vs, vp = seg.Volume(), pr.Volume()
     try:
@@ -2196,8 +2201,9 @@ def plain_wall(shape, side, y0, y1, step=0.5):
     whole = any(not (v < 0.5 * min(vs, vp)) for v in d)        # a cut that failed (or found a whole wall missing)
     prof, y = [], y0 + step / 2
     while y < y1:
-        a = seg.intersect(_wall_band(side, y - 0.01, y + 0.01)).Volume() / 0.02
-        if abs(a - area) > 1e-3:
+        cut_y = _wall_band(side, y - 0.01, y + 0.01)
+        a = seg.intersect(cut_y).Volume() / 0.02
+        if abs(a - (pr.intersect(cut_y).Volume() / 0.02 if adds else area)) > 1e-3:
             prof.append([round(y, 2), round(a, 4)])
         y += step
     cut_ok = max(d) < 1e-3
@@ -2224,9 +2230,9 @@ def sides_check(shapes):
       closed     the tub's slot solid (tub.key_cuts' box, with its 'away' sign, within the wall, over the seam's V) and
                  the sliver solid over the nub window (body.tab_window); the tongue one run across the window (joint
                  .runs), its volume the profile's area x the length; the tub's and the lid body's wall over the zone =
-                 the plain wall (plain_wall: its section at SIDE_PLAIN_Y extruded; the lid's cut leaves room by the
-                 groove, the seam's V and the leg's mouth that a solid box would call open, so it is compared with the
-                 plain wall's, not with a box)
+                 the plain wall (plain_wall: its section at SIDE_PLAIN_Y extruded, and in the lid the latch roots; the
+                 lid's cut leaves room by the groove, the seam's V and the leg's mouth that a solid box would call open,
+                 so it is compared with the plain wall's, not with a box)
       unchanged  the tub and the printed lid (their STEPs) outside the zones = the all-keys twin's (variants.twin(BUILD,
                  'sides'), read through pipeline.py's cross_reads), by their faces (same_faces, never a boolean); inside
                  them the tub only gains (twin minus this 0, and the volumes add up). The printed lid inside the zones is
@@ -2277,8 +2283,11 @@ def sides_check(shapes):
         ok[f'{r}: sliver closed over the nub window'] = row['sliver solid over the nub window'][2]
         ok[f'{r}: tongue unbroken across the nub window'] = bool(one) and abs(tv - area * (wy[1] - wy[0])) < 1e-3
         _, _, y0, y1, _, _ = side_zone(t, margin=0.5)
-        for n, sh in (('tub', T), ('lid body', L)):
-            row[f'{n} wall = the plain wall'] = pw = plain_wall(sh, s, y0, y1)
+        # a latch arm's root gusset on the wall side reaches 0.2 into the lid's wall (2026-12-14): it is the latch's, not
+        # the key's, and it ends short of the face the key bottoms on
+        roots = [joint.root_gussets(wall, c, w, P.LID_FLOOR_IN)[1].val() for c, w in joint.latch_spans(wall)]
+        for n, sh, adds in (('tub', T, ()), ('lid body', L, roots)):
+            row[f'{n} wall = the plain wall'] = pw = plain_wall(sh, s, y0, y1, adds=adds)
             ok[f'{r}: {n} wall over the key = the plain wall'] = pw['ok']
         rep[r] = row
     # unchanged: the tub and the printed lid against the all-keys twin's
