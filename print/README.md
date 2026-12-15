@@ -333,6 +333,14 @@ prime tower on (process settings, **Multimaterial** tab -> **Prime tower** -> **
 On the chinless plate, which has no rafts, you can switch the tower on without moving the lid. The bodies are also single
 files: `4.26/lid-inlay-wordmark`, `lid-inlay-icon` (and `lid-chinless-inlay-*`), `3.68/lid-inlay-*`, in the lid's own print frame.
 
+**Stronger latches, and no battery holders, 2026-12-14 (checked in the sliced G-code; not printed yet).** The lid's latch
+arms broke at their roots and the seam could bow open. Each arm now has a 45-degree gusset at its root, its barb
+catches 0.35 mm (was 0.45) and the catch face is 35 degrees from flat (was 45). In the model the arms bend less on
+closing and hold harder, so **the case takes more force to open**: about 6 N a latch on the 4.26 (was 4) and 11 N on the
+3.68 (was 8). The battery holders are gone: the 4.26 midplate's rails, lip, snaps and cleats, its lid's two springs, and
+the 3.68 lid's walls, end stop and lip (the 3.68's pocket stays). Tape the cell. **Reprint `lid` and your build's tub
+together** (the barbs and their pockets changed), and the 4.26 `midplate`.
+
 **Both midplates: holes for SW6, the BOOT button, 2026-12-14 (checked on the model and in the sliced G-code; not printed yet).**
 The board marks SW6 DNP, so the midplates had no holes for it. Both now have the two lead holes; nothing else in either
 plate changed. Reprint the midplate (`4.26/midplate` or `3.68/midplate`) only if your board has SW6 fitted. **If you solder
@@ -453,7 +461,7 @@ proud).
 ### 4.26: the battery
 
 The 4.26 case takes a 503035 LiPo (500 mAh; the case's model is 37.2 x 31.1 x 5.18 mm with its wrap and protection
-board), held in the midplate's slot under its lip and snaps; a pack much thicker than 5.2 mm won't go under them.
+board). It lies in the board's notch, flat on the midplate, and is taped there: since 2026-12-14 nothing else holds it.
 Most sellers have it: Amazon US (AKZYTUE, Liter, Winfox, CKWJMUBS, LJHLR, ...), Adafruit #1578, Pimoroni.
 
 - **Connector:** JST PH 2.0, 2 pins. Its polarity is **not standardised**: sellers wire it both ways, and one brand
@@ -463,7 +471,7 @@ Most sellers have it: Amazon US (AKZYTUE, Liter, Winfox, CKWJMUBS, LJHLR, ...), 
   PH 1.25 or 3-pin leads by default; pick the 2-pin PH 2.0 option.
 - **Charge voltage:** the board's charger stops at 4.2 V, so a "high-voltage" (4.35 V) cell is safe; it is only
   slightly undercharged.
-- **Lead:** wind any spare lead round the midplate's two cleats.
+- **Lead:** lay any spare flat beside or behind the cell, where the lid can't pinch it.
 
 ### Supports
 
