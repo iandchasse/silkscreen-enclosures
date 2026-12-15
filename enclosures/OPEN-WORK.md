@@ -140,6 +140,8 @@ printed fine most of the time): the round is kept down to its 45-degree point, t
 
 - First print: check the new latch arms' strength and how hard the case is to open (model: about 6 N a latch on the
   4.26, 11 N on the 3.68).
+- First print: the catch now lets go after 0.25 mm of lift (was 0.45). Look for the seam opening at the latches
+  farthest from the screws; the fix would be a deeper or steeper catch.
 - The seam's bow is mostly the display springs' push (model). Untaken: lighter springs.
 - Parked: a fourth M2 x 10 at the 4.26's top left (it fits in the model and takes its typical seam gap down). Ian,
   2026-12-14: not now; that corner would look compromised and probably print badly.

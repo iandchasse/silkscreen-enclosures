@@ -912,7 +912,7 @@ stood in the way of fitting the cell and of a pack that swells.
 - **Latches** (`params.SNAP`, `LATCH_PHASE`): a 45-degree gusset at each arm's root (0.8 round the inner face and both
   ends, 0.3 on the wall side under the tongue); the barb catches 0.35 (was 0.45); the catch face is 35 degrees from
   flat (was 45). Model figures (`mechanics.latches`): root strain 0.80 % (was 0.91), 5.9 N to pull each latch off
-  (was 3.9). The barbs are drawn 0.095 up, so that as sliced they meet their pockets at home with no play.
+  (was 3.9). **The catch lets go after about 0.25 mm of lift (was 0.45):** it holds harder but over a shorter reach. The barbs are drawn 0.095 up, so that as sliced they meet their pockets at home with no play.
 - **Battery:** the midplate's slot (rails, lip, snaps, stop, cleats) and the lid's two springs are gone. The cell lies
   in the board's notch, taped. The display springs are unchanged.
 - **Read-backs** (`slice_check.as_printed`, each failing on the old design): every arm's root as laid is at least 1.35

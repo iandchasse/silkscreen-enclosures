@@ -337,7 +337,8 @@ files: `4.26/lid-inlay-wordmark`, `lid-inlay-icon` (and `lid-chinless-inlay-*`),
 arms broke at their roots and the seam could bow open. Each arm now has a 45-degree gusset at its root, its barb
 catches 0.35 mm (was 0.45) and the catch face is 35 degrees from flat (was 45). In the model the arms bend less on
 closing and hold harder, so **the case takes more force to open**: about 6 N a latch on the 4.26 (was 4) and 11 N on the
-3.68 (was 8). The battery holders are gone: the 4.26 midplate's rails, lip, snaps and cleats, its lid's two springs, and
+3.68 (was 8). The catch also lets go after about 0.25 mm of lift (was 0.45), so it holds harder over a shorter reach.
+The battery holders are gone: the 4.26 midplate's rails, lip, snaps and cleats, its lid's two springs, and
 the 3.68 lid's walls, end stop and lip (the 3.68's pocket stays). Tape the cell. **Reprint `lid` and your build's tub
 together** (the barbs and their pockets changed), and the 4.26 `midplate`.
 

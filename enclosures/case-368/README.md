@@ -676,6 +676,7 @@ stood in the way of fitting the cell and of a pack that swells.
 - **Latches** (`params.SNAP`, `LATCH_PHASE`): a 45-degree gusset at each arm's root, on a pedestal widened to carry it
   (0.8 all round); the barb catches 0.35 (was 0.45); the catch face is 35 degrees from flat (was 45). Model figures
   (`mechanics.latches`): root strain 0.75 % (was 0.89), 10.8 N to pull each latch off (was 8.0).
+  **The catch lets go after about 0.25 mm of lift (was 0.45):** it holds harder but over a shorter reach.
 - **Battery:** the walls, the end stop and the bottom lip are gone. The pocket stays; the cell is taped.
 - **Read-backs**, each failing on the old design: every arm's root as laid is at least 1.8 across and 5.3 along
   (`asprinted.latch_roots`); nothing of the lid stands round the cell's pocket (`bayread.bay_open`, which replaced the

@@ -102,7 +102,7 @@ backstops 0.065 mm too tall. The method that caught each one:
 8. **Keep forces in the picture, not just interference.**
    - The midplate springs push the lid with about 10 N.
    - The 3.68 lid gives 0.27 mm per N at the back's centre.
-   - Latches let go at about 0.35 mm of lift (0.45 before 2026-12-14).
+   - Latches let go at about 0.25 mm of lift (0.35 mm of bite on a 35-degree face; 0.45 mm before 2026-12-14).
    - Plate-file settings can't stiffen the lid: its back and pocket floor already print 100% solid.
 9. **Give every diagnosis a skeptic.** Re-derive it independently with your own scripts from the G-code. Mark a claim
    confirmed only with your own evidence, unproven when the evidence is thin. Then give Ian the one cheap test or
