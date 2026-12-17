@@ -1860,12 +1860,52 @@ def _mirror_x(s):
     return s.mirror(cq.Vector(1, 0, 0), cq.Vector(xc, 0, 0))
 
 
+def chin_wall_boxes():
+    """The chinless chin wall without its switch pockets, as boxes (x0, x1, y0, y1, z0, z1) that are solid, and the
+    pockets' own, which are empty: ({name: box}, {name: box})."""
+    q = P.SWITCH_POCKET
+    z0, z1 = P.SEAM + 0.45, P.Z_FRONT - P.FRONT_EDGE_R
+    edges = [1.0, *(v for x in q['x'] for v in (x - q['half'] - 0.05, x + q['half'] + 0.05)), 59.0]
+    full = {'chin wall: the face outside the switch pockets (0.9) solid': (1.0, 59.0, P.Y0 + 0.05, q['y'] - 0.05, z0, z1),
+            'chin wall: solid over the switch pockets': (1.0, 59.0, q['y'] + 0.05, P.BOT_IN - 0.05, q['z1'] + 0.05, z1)}
+    for i, (a, c) in enumerate(zip(edges[0::2], edges[1::2])):
+        full[f'chin wall: solid between the switch pockets ({i})'] = (a, c, q['y'] + 0.05, P.BOT_IN - 0.05, z0, q['z1'])
+    empty = {f'switch pocket {ref} empty, open to the parting line': (x - q['half'] + 0.05, x + q['half'] - 0.05, q['y'] + 0.05,
+                                                                   P.BOT_IN - 0.05, P.SEAM + 0.02, q['z1'] - 0.05)
+             for ref, x in zip(hw.BOTTOM_SWITCHES, q['x'])}
+    return full, empty
+
+
+def switches_fitted(T, L):
+    """What the tub (T) and the lid (L) overlap (mm3) of the bottom switches left soldered on a chinless board
+    (2026-12-16): both parts that can be there (the board model's MJTP1117, and the TS365ZJ of keys.SWITCH at its tip
+    tolerance), the board at its place and 0.2 toward the chin, at home and on the way in: the board into the tub along
+    +Z (the switch below its home), the lid on along +Z (the switch above it, as the lid sees it)."""
+    out = {}
+    s = keys.SWITCH['TS365']
+    (hy0, hz0, hy1, hz1), hx = s['housing']
+    (_, nz0, ny1, nz1), nx = s['nub']
+    mj = hw._solids_all()
+    for ref in hw.BOTTOM_SWITCHES:
+        x = hw.footprints()[ref]['cad'][0] - 2.5
+        parts = {'MJTP1117': mj[ref],
+                 'TS365ZJ': box(x - hx, x + hx, hy0, hy1, hz0, hz1).union(box(x - nx, x + nx, s['tip'][0], ny1, nz0, nz1)).val()}
+        for name, sw in parts.items():
+            for what, shape, moves in (('tub', T, (-6.0, -4.0, -3.0, -2.0, -1.0, -0.5, 0.0)),
+                                       ('lid', L, (0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 6.0))):
+                v = max(sw.moved(cq.Location(cq.Vector(0, dy, dz))).intersect(shape).Volume()
+                        for dy in (0.0, -0.2) for dz in moves)
+                out[f'{ref} {name} in the {what}'] = round(v, 4)
+    return out
+
+
 def chin_check(shapes):
     """chinless (no bottom keys): every bottom-key feature positively absent. Each one is gated on P.BOTTOM_KEYS (an
     empty KEY_REFS would silently leave a long rail, the rod's hole and the gate's slot), so each gets a check that
     sees it if it came back. Generic in BOT_IN / Y0, so it holds whatever the chin's length:
       parts         no key, crank, gate, coupon or rod parts in PARTS / PRINT_PARTS or in out/<build>/
-      chin wall     solid: no key openings' lead-in, hook slots or rod hole in it
+      chin wall     3.0 thick (2026-12-16), solid but for a pocket behind each bottom switch: no key openings' lead-in,
+                    hook slots or rod hole in it
       skin          solid over the chin: no key openings
       chin cavity   empty from the chin wall to the pocket's bottom wall: no rail, rings, seats, slot strips or webs
       side walls    beside the chin as they are above it
@@ -1886,8 +1926,8 @@ def chin_check(shapes):
                     centred on the back
       board edge    the board's bottom edge to the tub's chin (board at 0 / -0.2 / -0.4 in Y; the routed outline is
                     +-0.2 more): >= 0.15 at -0.4
-      DNP proof     what SW9 / SW8 / SW3 / SW2, if fitted, would overlap (reported, not a failure: the board must not
-                    have them)
+      switches      SW9 / SW8 / SW3 / SW2 may be left soldered on (2026-12-16): neither part that can be there touches
+                    the tub or lid, at home or on the way in, the board up to 0.2 toward the chin (switches_fitted)
     -> out/<build>/chin.json. Asserts."""
     import joint
     from tub import LOW_X0, LOW_X1
@@ -1903,15 +1943,16 @@ def chin_check(shapes):
     # the side walls beside the chin up to y 9.0; with the light strip only to just short of its pocket-wall relief
     # (STRIP_WALL_RELIEF, from y 8.7), which is the strip's own feature, not a bottom-key one
     wy1 = P.STRIP_WALL_RELIEF['y'][0] - 0.05 if P.LIGHT_STRIP else 9.0
-    full = {'chin wall solid (no openings, lead-in, hook slots, rod hole)':
-            (1.0, 59.0, P.Y0 + 0.05, P.BOT_IN - 0.05, P.SEAM + 0.45, P.Z_FRONT - P.FRONT_EDGE_R),
+    wall_full, wall_empty = chin_wall_boxes()
+    full = {**wall_full,
             'skin solid over the chin (no key openings)': (6.0, 54.0, P.BOT_IN + 0.05, y1, P.LIP + 0.02, P.Z_FRONT - 0.42),
             '-X side wall plain beside the chin': (P.X0 + 0.3, LOW_X0 - 0.05, 5.6, wy1, P.SEAM + 0.45, P.LIP),
             '+X side wall plain beside the chin': (LOW_X1 + 0.05, P.X1 - 0.3, 5.6, wy1, P.SEAM + 0.45, P.LIP)}
     for k, b in full.items():
         rep[k] = _full(T, b)
         ok[k] = rep[k][2]
-    empty = {'chin cavity empty: no rail, rings, seats, slot strips or webs': (6.0, 54.0, P.BOT_IN + 0.05, y1, P.SEAM + 0.05, P.LIP - 0.02),
+    empty = {**wall_empty,
+             'chin cavity empty: no rail, rings, seats, slot strips or webs': (6.0, 54.0, P.BOT_IN + 0.05, y1, P.SEAM + 0.05, P.LIP - 0.02),
              'chin cavity empty below the screw bosses': (0.2, 59.8, P.BOT_IN + 0.05, y1, P.SEAM + 0.05, P.PCB_FRONT - 0.05),
              'chin cavity empty out to the side walls': (LOW_X0 + 0.06, LOW_X1 - 0.06, P.BOT_IN + 1.55, y1, P.SEAM + 0.05, P.PCB_FRONT - 0.05),
              }
@@ -2063,10 +2104,9 @@ def chin_check(shapes):
               for dx in (-0.2, 0.2) for dy in (0.0, -0.2, -0.4)}
     rep['board edge to the chin (board moved in X and Y)'] = edge_x
     ok['board >= 0.15 from the chin moved 0.2 in X and 0.4 toward it'] = min(edge_x.values()) >= 0.15
-    # what the four bottom switches would overlap if fitted (the board must not have them)
-    allhw = hw._solids_all()
-    rep['DNP: a fitted bottom switch would overlap (mm3)'] = {
-        r: {'tub': round(allhw[r].intersect(T).Volume(), 3), 'lid': round(allhw[r].intersect(L).Volume(), 3)} for r in hw.BOTTOM_SWITCHES}
+    k = 'bottom switches left soldered on are clear (mm3; home and on the way in)'
+    rep[k] = switches_fitted(T, L)
+    ok['bottom switches left soldered on are clear of the tub and lid'] = max(rep[k].values()) < 1e-3
     rep['checks'] = ok
     (OUT / 'chin.json').write_text(json.dumps(rep, indent=1))
     for k, v in rep.items():

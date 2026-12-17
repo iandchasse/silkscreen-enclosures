@@ -5,8 +5,8 @@ read the one source.
     slug  := base [ '-' sides ] [ '-nodev' ]
     base  := standard               the FT01C touch + frontlight panel, bottom keys
            | light-strip            the plain GDEY0426T82 + the Silkscreen light strip, bottom keys
-           | chinless               the FT01C, no bottom keys (117.4 mm)
-           | light-strip-chinless   the plain panel + the light strip, no bottom keys (117.4 mm)
+           | chinless               the FT01C, no bottom keys (119.2 mm)
+           | light-strip-chinless   the plain panel + the light strip, no bottom keys (119.2 mm)
     sides := (none)      all four page keys: L-up SW7, L-down SW5, R-up SW4, R-down SW1
            | leftkeys    the LEFT pair only: SW7 (upper), SW5 (lower)
            | rightkeys   the RIGHT pair only: SW4 (upper), SW1 (lower)

@@ -454,6 +454,9 @@ def build():
         tub = tub.union(a)
     for t in side_tabs():
         cut += key_cuts(t)
+    if P.SWITCH_POCKET:                                      # chinless: room for bottom switches left soldered on
+        q = P.SWITCH_POCKET
+        cut += [box(x - q['half'], x + q['half'], q['y'], P.BOT_IN + 0.01, P.SEAM - 1.0, q['z1']) for x in q['x']]
     import joint
     for a in joint.tub_adds():                               # the tongues, below the parting plane
         tub = tub.union(a)

@@ -7,7 +7,7 @@ repo's print/ folder:
 These two are OrcaSlicer GENERIC projects (2026-10-21, Ian: "the plate files that should be on the repo should be
 orcaslicer generic like what is served on the website"): the presets every OrcaSlicer install ships (Generic Marlin
 Printer 0.4 nozzle, 0.20mm Standard, Generic PLA; PRINTERS['generic']), every plate laid out for a 220 x 210 bed, and
-the per-part settings of the website's per-configuration projects (GENERIC_OBJ, GENERIC_LID, GENERIC_RAFT besides the
+the per-part settings of the website's per-configuration projects (GENERIC_OBJ, GENERIC_RAFT besides the
 rafts, EFC 0 and the lid's side-key enforcers). They hold the RELEASED builds only, and their plates are the
 per-configuration projects' (config_case, config_case_368), one after the other:
   4.26: plate 1 "Case: touch panel, bottom keys, ..." (the standard build: tub, lid with 5 side keys and 5 enforcers,
@@ -30,7 +30,7 @@ checks for the hook keys: coupon-chin with a key-426 on the 4.26, coupon-strip w
 the gate coupon(s) and a gate to test them with (print these first), the PCBA test-fit dummy, and 4 crank-M (APEM
 MJTP1117 boards only).
 Plate 4 "Chinless case (touch, no bottom keys)" (the 4.26 only, 2026-10-04): the chinless build's tub and lid (no
-bottom keys: a touch panel, and a board without SW9/SW8/SW3/SW2 fitted) and the shared midplate; no keys, cranks or
+bottom keys: a touch panel; the board's SW9/SW8/SW3/SW2 may stay fitted) and the shared midplate; no keys, cranks or
 gate. It comes last so that plates 1-3 keep their objects, numbering and places (only the support enforcers' ids,
 which follow every object's, move up).
 Plate 5 "Light-strip chinless case (no touch, no bottom keys)" (the 4.26 only, 2026-10-07): the light-strip chinless
@@ -98,7 +98,7 @@ also take: library/ holds each distinct part's model file once, raw-deflated (<r
 object ids are a fixed block per role, ROLE_IDS, so a part file never depends on what is written with it or before
 it, and the 3MF's bytes never depend on which configurations a run writes), recipes/<slug>.json the plates and, per
 object, its part, name, place and settings, and assemble() zips a recipe's few generated XML files with the library's
-part files as they are stored (every copy of a part points at its one file: 1.24 MB with bottom keys, 0.86 MB
+part files as they are stored (every copy of a part points at its one file: 2.8 MB with bottom keys, 2.1 MB
 chinless). index.json lists each file (bytes, sha256, its plates and every object's box on the bed, for the read-back;
 since 2026-10-12 also each lid's side-key zones, 'key_zones', where configs_slice reads what each layer stands on).
 A run updates the configurations it names and keeps the others' last files. case-426/src/configs_slice.py then slices
@@ -106,7 +106,7 @@ each with the OrcaSlicer CLI; case-426/src/pipeline.py runs both after the build
 --printer (2026-10-11): generic, the default and what the website serves, gives the projects OrcaSlicer's generic
 presets (PRINTERS: Generic Marlin Printer 0.4, 0.20mm Standard, Generic PLA) and lays each plate out for a 220 x 210
 bed (layout_compact: the midplate turned on the plate by its item's transform, 'rot' in the recipe), with what the
-parts need on the objects (GENERIC_OBJ, GENERIC_LID, GENERIC_RAFT besides the plate file's); cc2 writes the Elegoo
+parts need on the objects (GENERIC_OBJ, GENERIC_RAFT besides the plate file's); cc2 writes the Elegoo
 CC2 projects as before (the plate file's presets and layout) into case-426/out/configs-cc2/. The library's part
 files are the same for both.
 --size 368 (2026-10-11, Ian: "do the same for the 3.68 parts. There is only one config for that"): the 3.68's one
@@ -170,14 +170,12 @@ PRINTERS = {
 # printer change in Orca keeps the objects where they are on the plate
 AREA_MARGIN = 5.0
 # what a generic project's objects also carry, so that they keep it when the user's printer brings its own process:
-# no brim (the plate files' project-level NO_BRIM) on every object, and on the lid the CC2 process's 1 mm support grid
-# (the generic process has 2.5) under its side keys, the grid LID_SUPPORT's other values were tuned with; and under
+# no brim (the plate files' project-level NO_BRIM) on every object; and under
 # the keys and cranks the CC2 process's tree(auto) support type, which only picks how Orca builds the raft (supports
 # stay off): with normal(auto), the generic process's and many others', Orca 2.4 leaves out the object's
 # raft_first_layer_expansion 1 (the raft's first layer 4.25 past the part's box instead of 2.25, so the rafts of
 # neighbouring keys and cranks run together; configs_slice, 2026-10-11)
 GENERIC_OBJ = dict(NO_BRIM)
-GENERIC_LID = {'support_base_pattern_spacing': '1'}
 GENERIC_RAFT = {'support_type': 'tree(auto)'}
 BED_TYPE = 'Textured PEI Plate'          # the CC2's plate; Elegoo PLA @ECC2 heats it to 60 C (Cool Plate: 35 C)
 EFC0 = {'elefant_foot_compensation': '0'}
@@ -219,7 +217,18 @@ LID_SUPPORT = {
     'support_interface_top_layers': '0',  # no dense roof (stock 2): the key's first layer lies on the plain grid
     'support_object_xy_distance': '0.4',  # off the lid's wall and the key's foot beside the notch (stock 0.35)
     'raft_first_layer_expansion': '0',   # stock 2: the support's first layer 2 mm wider all round, into the slot
-}                                        # behind the key, where a line would tie the key to the lid
+                                         # behind the key, where a line would tie the key to the lid
+    # 2026-12-16: with the plain grid each support was one thin zigzag line, printed at 150 mm/s on the CC2, part of
+    # it over nothing above the first layer; Ian's print had loose loops of filament at the power key. These three
+    # make it, above the first layer, a closed loop with rungs across that stands on itself, printed at 30 mm/s (the
+    # first layer at the preset's initial-layer speed, as before; the gap to the key and lid, 0.4, and the one air layer
+    # under the key are as before). Read back from the slice; not printed yet.
+    'tree_support_wall_count': '2',      # "Support wall loops": walls round the grid (normal supports too)
+    'support_base_pattern_spacing': '0.4',   # between the fill lines (the CC2 process has 1, generic 2.5; at 0.2 the
+                                             # right pair's power-key support had a 2.5 mm run over nothing on the CC2)
+    'support_speed': '30',               # mm/s (CC2 process 150, generic 60)
+    'support_line_width': '0.42',        # the CC2 process's; at the generic process's 0.4 the block's first layer comes
+}                                        # out a hollow ring and the lines above span 2.5 of it
 OVER_AIR_NZ = -0.85                      # a key's face that prints over air: facing down within 32 degrees of flat
 OVER_AIR_Z = 0.5                         # mm above the bed (below it is the back round's tangent, on the bed)
 SIDE_KEY_VOLUME_TOL = 1.0                # mm3: lid.stl - lid_body.stl - the side keys (side_key_enforcers)
@@ -936,7 +945,7 @@ def _mesh_xml(k, local, extra=()):
 def object_settings(p, printer='cc2'):
     """The part's per-object settings (model_settings.config): EFC 0 on the small parts (and Arachne walls on the
     cranks), the raft under the keys and cranks, the lid's manual supports; in a generic project also no brim on every
-    object, the lid's support grid and the rafts' support type (GENERIC_OBJ, GENERIC_LID, GENERIC_RAFT)."""
+    object and the rafts' support type (GENERIC_OBJ, GENERIC_RAFT)."""
     obj = {}
     if p.stl.stem in COVERS:
         obj.update(COVER_OBJ)
@@ -948,8 +957,6 @@ def object_settings(p, printer='cc2'):
         obj.update(LID_SUPPORT)
     if printer == 'generic':
         obj.update(GENERIC_OBJ)
-        if p.enforcers:
-            obj.update(GENERIC_LID)
         if p.raft:
             obj.update(GENERIC_RAFT)
     return obj

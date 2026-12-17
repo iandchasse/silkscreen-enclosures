@@ -2025,7 +2025,8 @@ lid job did on SW7's; every project `make_plates.py` writes carries it, and list
 so that ElegooSlicer keeps it; peel it off), and no supports except under each side
 key's hinge notch (2026-09-30, Ian): for TAB_HINGE (3.4; 3.0 until 2026-10-12) from the key's root the foot is cut
 away up to TAB_NOTCH (1.05) above the bed, so the bar over the notch prints over air. Each notch gets a 4-layer grid,
-one 0.2 air layer under the bar, no interface, 0.4 off the walls; the plate file sets it (the lid alone has manual supports and one
+one 0.2 air layer under the bar, no interface, 0.4 off the walls, and since 2026-12-16 two support wall loops, 0.4
+line spacing, 0.42 line width and 30 mm/s, so that above the first layer each is a closed loop with rungs, not one open line; the plate file sets it (the lid alone has manual supports and one
 support enforcer per key: `make_plates.py`, LID_SUPPORT), and `print/README.md` has the settings for the loose STL.
 The screw counterbores need none (*Screw counterbores*). Each key stands on 0.83 of bed beside its foot's edge (as sliced; 1.70 for a day with the square corner, and until 2026-10-19 on its foot's 0.52 strip), which
 prints as its first layer (*The side keys' first layer*: at 0.31 it did not, and the keys started in mid-air; since 2026-10-19 the

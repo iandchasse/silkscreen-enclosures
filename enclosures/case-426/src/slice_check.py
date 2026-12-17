@@ -503,7 +503,13 @@ def readback(name, gcode):
         # no bottom keys (chinless): a plain chin. The chin wall in every layer through it, the skin over the chin, and
         # nothing between the chin wall and the pocket's bottom wall below the skin (no rail, rings, webs, slots)
         y1 = P.POCKET_Y0 - 1.0 - 0.3
-        out.append(box_check(layers, fr, 'chin wall', (1.0, 59.0, P.Y0 + 0.1, P.BOT_IN - 0.1, P.SEAM + 0.5, P.Z_FRONT - P.FRONT_EDGE_R - 0.1), 'present'))
+        q = P.SWITCH_POCKET                                  # the wall 3.0 thick, a pocket behind each bottom switch
+        top = P.Z_FRONT - P.FRONT_EDGE_R - 0.1
+        out.append(box_check(layers, fr, 'chin wall face outside the switch pockets', (1.0, 59.0, P.Y0 + 0.1, q['y'] - 0.1, P.SEAM + 0.5, top), 'present'))
+        out.append(box_check(layers, fr, 'chin wall over the switch pockets', (1.0, 59.0, q['y'] + 0.1, P.BOT_IN - 0.1, q['z1'] + 0.1, top), 'present'))
+        for ref, x in zip(hw.BOTTOM_SWITCHES, q['x']):
+            out.append(box_check(layers, fr, f'switch pocket {ref} open', (x - q['half'] + 0.6, x + q['half'] - 0.6, q['y'] + 0.55,
+                                                                        P.BOT_IN - 0.55, P.SEAM + 0.1, q['z1'] - 0.2), 'absent'))
         out.append(box_check(layers, fr, 'skin over the chin', (6.3, 53.7, P.BOT_IN + 0.3, y1, P.LIP + 0.1, P.Z_FRONT - 0.5), 'present'))
         out.append(box_check(layers, fr, 'chin cavity empty (no rail, rings, webs, slots)', (6.3, 53.7, P.BOT_IN + 0.3, y1, P.SEAM + 0.1, P.LIP - 0.1), 'absent'))
         if P.ROD_YZ[0] - 0.3 > P.BOT_IN + 0.3:          # where the rod's hole would be, if the chin still reaches it

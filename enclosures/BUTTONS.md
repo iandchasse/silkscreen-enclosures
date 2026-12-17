@@ -2,7 +2,7 @@
 
 Decision record, 2026-09-26: why the bottom keys became a bell crank. It covers the four bottom keys (SW9, SW8, SW3, SW2) of both cases: the 4.26″ (now `case-426`, then at Rev K) and the 3.68″ (now `case-368`). The rocker it criticises is Rev K's; what was built from it is [BELL-CRANK-SPEC.md](BELL-CRANK-SPEC.md) with [SIDE-GATE-SPEC.md](SIDE-GATE-SPEC.md) (see Status below). The numbers come from force and geometry models of the built parts, checked by a second, independent pass. The design history they draw on (Rev D to K, x3, Ian's feedback on prints 1 to 5) is summarised at the end.
 
-2026-10-04: the 4.26″ also builds a **chinless** case with no bottom keys at all (touch for OK/Back; the board without SW9, SW8, SW3 and SW2 fitted; 117.4 mm tall): `case-426/README.md`, "Builds".
+2026-10-04: the 4.26″ also builds a **chinless** case with no bottom keys at all (touch for OK/Back; the board without SW9, SW8, SW3 and SW2 fitted; 117.4 mm tall; since 2026-12-16 they may stay fitted, and it is 119.2 mm): `case-426/README.md`, "Builds".
 
 ## In short
 

@@ -46,7 +46,7 @@ and the no-dev-header option since 2026-10-04). Each configuration has one name,
 | Choice | Options (the first is the default) | In the slug | Flag (`params.py`) | What it changes (where) |
 |---|---|---|---|---|
 | Panel | **touch**: GDEQ0426T82-FT01C, touch and frontlight; **light strip**: the plain GDEY0426T82 with the Silkscreen light strip ([Light-strip variant](#light-strip-variant)) | `standard` / `light-strip` | `LIGHT_STRIP` | the tub only: its window bevel (the light strip keeps Rev K's 45-degree one for now), the raised ceiling over the left border, hold-down and foot pads, wall relief, stop rails, ribbon gap (the pocket's front and left border) |
-| Chin | **bottom keys** (4, bell crank; 125.0 mm); **chinless** (117.4 mm) | (the base) / `chinless` | `BOTTOM_KEYS` | the tub below y ~11 and the lid below y ~8 (the H3 / H4 blocks, the grip grooves), the back icon, the case's length; the bottom-key parts |
+| Chin | **bottom keys** (4, bell crank; 125.0 mm); **chinless** (119.2 mm) | (the base) / `chinless` | `BOTTOM_KEYS` | the tub below y ~11 and the lid below y ~8 (the H3 / H4 blocks, the grip grooves), the back icon, the case's length; the bottom-key parts |
 | Side keys | **all four**; **left pair**; **right pair**; **upper pair** (power on every case) | (none) / `-leftkeys` / `-rightkeys` / `-upperkeys` | `TAB_ROOTS` | per key left out: the tub's slot, nub window and tongue break, and the lid's key with its cut and groove break (the side walls, y 40-113) |
 | Dev header | the dev header (J6) **fitted**; **not fitted** | (none) / `-nodev` | `DEV_HEADER` | the top wall of the tub and the lid, and a second top tongue run (y > 112.9) |
 
@@ -73,8 +73,8 @@ The four bases:
 |---|---|---|---|---|---|
 | `standard` | GDEQ0426T82-FT01C, touch and frontlight | as assembled | 68.2 × 125.0 × 12.7 | `LOGO_BACK_WORDMARK` y 4.95, above the grip grooves; the chin is plain | plate 1 (CC2 file: 1): `tub-standard` and the shared parts |
 | `light-strip` | plain GDEY0426T82 with the Silkscreen light strip | as assembled | 68.2 × 125.0 × 12.7 | y 4.95 | CC2 file only, plate 2: `tub-light-strip` and the shared parts |
-| `chinless` (touch-centric) | GDEQ0426T82-FT01C; touch does OK/Back | **without the bottom-row buttons (SW9, SW8, SW3, SW2)** | **68.2 × 117.4 × 12.7** | **y 12.55**, above the grooves (at y 2 / 4 / 6) | plate 3 (CC2 file: 4): `tub-chinless`, `lid-chinless`, the shared `midplate` |
-| `light-strip-chinless` (2026-10-07) | plain GDEY0426T82 with the Silkscreen light strip; no touch | **without the bottom-row buttons (SW9, SW8, SW3, SW2)** | 68.2 × 117.4 × 12.7 | y 12.55 | CC2 file only, plate 5: `tub-light-strip-chinless`, the chinless lid (`lid-chinless`), the shared `midplate` |
+| `chinless` (touch-centric) | GDEQ0426T82-FT01C; touch does OK/Back | as assembled, or without the bottom-row buttons | **68.2 × 119.2 × 12.7** | **y 10.75**, above the grooves (at y 0.2 / 2.2 / 4.2) | plate 3 (CC2 file: 4): `tub-chinless`, `lid-chinless`, the shared `midplate` |
+| `light-strip-chinless` (2026-10-07) | plain GDEY0426T82 with the Silkscreen light strip; no touch | as assembled, or without the bottom-row buttons | 68.2 × 119.2 × 12.7 | y 10.75 | CC2 file only, plate 5: `tub-light-strip-chinless`, the chinless lid (`lid-chinless`), the shared `midplate` |
 
 These four, with all four side keys and the dev header, are the *print builds*: their files are in the repo's `print/4.26/` and
 the plate file. Every configuration, the print builds included, also gets its own OrcaSlicer project,
@@ -89,43 +89,42 @@ and SW1 the right ones, and J6 the dev header.
 
 | # | slug | panel | chin | side keys (as held) | dev header | length | prints the lid of | board must NOT have | may leave off | 3MF (CC2) | plate 1 as sliced (CC2) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `standard` | touch | bottom keys | all four | yes | 125.0 | (its own) | - | - | 1.24 MB | 39.6 g, 1 h 41 min |
-| 2 | `standard-nodev` | touch | bottom keys | all four | no | 125.0 | (its own) | J6 | - | 1.24 MB | 39.8 g, 1 h 41 min |
-| 3 | `standard-leftkeys` | touch | bottom keys | left pair | yes | 125.0 | (its own) | - | SW4 SW1 | 1.23 MB | 39.8 g, 1 h 41 min |
-| 4 | `standard-leftkeys-nodev` | touch | bottom keys | left pair | no | 125.0 | (its own) | J6 | SW4 SW1 | 1.23 MB | 40.1 g, 1 h 41 min |
-| 5 | `standard-rightkeys` | touch | bottom keys | right pair | yes | 125.0 | (its own) | - | SW7 SW5 | 1.23 MB | 39.9 g, 1 h 40 min |
-| 6 | `standard-rightkeys-nodev` | touch | bottom keys | right pair | no | 125.0 | (its own) | J6 | SW7 SW5 | 1.23 MB | 40.1 g, 1 h 41 min |
-| 7 | `standard-upperkeys` | touch | bottom keys | upper pair | yes | 125.0 | (its own) | - | SW1 SW5 | 1.22 MB | 39.8 g, 1 h 40 min |
-| 8 | `standard-upperkeys-nodev` | touch | bottom keys | upper pair | no | 125.0 | (its own) | J6 | SW1 SW5 | 1.23 MB | 40.1 g, 1 h 41 min |
-| 9 | `light-strip` | light strip | bottom keys | all four | yes | 125.0 | `standard` | - | - | 1.24 MB | 39.8 g, 1 h 42 min |
-| 10 | `light-strip-nodev` | light strip | bottom keys | all four | no | 125.0 | `standard-nodev` | J6 | - | 1.25 MB | 40.4 g, 1 h 44 min |
-| 11 | `light-strip-leftkeys` | light strip | bottom keys | left pair | yes | 125.0 | `standard-leftkeys` | - | SW4 SW1 | 1.23 MB | 39.8 g, 1 h 40 min |
-| 12 | `light-strip-leftkeys-nodev` | light strip | bottom keys | left pair | no | 125.0 | `standard-leftkeys-nodev` | J6 | SW4 SW1 | 1.23 MB | 40.3 g, 1 h 42 min |
-| 13 | `light-strip-rightkeys` | light strip | bottom keys | right pair | yes | 125.0 | `standard-rightkeys` | - | SW7 SW5 | 1.23 MB | 40.1 g, 1 h 42 min |
-| 14 | `light-strip-rightkeys-nodev` | light strip | bottom keys | right pair | no | 125.0 | `standard-rightkeys-nodev` | J6 | SW7 SW5 | 1.23 MB | 40.4 g, 1 h 42 min |
-| 15 | `light-strip-upperkeys` | light strip | bottom keys | upper pair | yes | 125.0 | `standard-upperkeys` | - | SW1 SW5 | 1.23 MB | 40.1 g, 1 h 42 min |
-| 16 | `light-strip-upperkeys-nodev` | light strip | bottom keys | upper pair | no | 125.0 | `standard-upperkeys-nodev` | J6 | SW1 SW5 | 1.23 MB | 40.3 g, 1 h 42 min |
-| 17 | `chinless` | touch | chinless | all four | yes | 117.4 | (its own) | SW9 SW8 SW3 SW2 | - | 0.86 MB | 31.8 g, 1 h 16 min |
-| 18 | `chinless-nodev` | touch | chinless | all four | no | 117.4 | (its own) | SW9 SW8 SW3 SW2, J6 | - | 0.86 MB | 32.0 g, 1 h 17 min |
-| 19 | `chinless-leftkeys` | touch | chinless | left pair | yes | 117.4 | (its own) | SW9 SW8 SW3 SW2 | SW4 SW1 | 0.85 MB | 31.7 g, 1 h 14 min |
-| 20 | `chinless-leftkeys-nodev` | touch | chinless | left pair | no | 117.4 | (its own) | SW9 SW8 SW3 SW2, J6 | SW4 SW1 | 0.84 MB | 32.0 g, 1 h 14 min |
-| 21 | `chinless-rightkeys` | touch | chinless | right pair | yes | 117.4 | (its own) | SW9 SW8 SW3 SW2 | SW7 SW5 | 0.84 MB | 31.8 g, 1 h 14 min |
-| 22 | `chinless-rightkeys-nodev` | touch | chinless | right pair | no | 117.4 | (its own) | SW9 SW8 SW3 SW2, J6 | SW7 SW5 | 0.84 MB | 32.1 g, 1 h 14 min |
-| 23 | `chinless-upperkeys` | touch | chinless | upper pair | yes | 117.4 | (its own) | SW9 SW8 SW3 SW2 | SW1 SW5 | 0.84 MB | 31.8 g, 1 h 14 min |
-| 24 | `chinless-upperkeys-nodev` | touch | chinless | upper pair | no | 117.4 | (its own) | SW9 SW8 SW3 SW2, J6 | SW1 SW5 | 0.84 MB | 32.0 g, 1 h 14 min |
-| 25 | `light-strip-chinless` | light strip | chinless | all four | yes | 117.4 | `chinless` | SW9 SW8 SW3 SW2 | - | 0.86 MB | 32.0 g, 1 h 18 min |
-| 26 | `light-strip-chinless-nodev` | light strip | chinless | all four | no | 117.4 | `chinless-nodev` | SW9 SW8 SW3 SW2, J6 | - | 0.86 MB | 32.3 g, 1 h 18 min |
-| 27 | `light-strip-chinless-leftkeys` | light strip | chinless | left pair | yes | 117.4 | `chinless-leftkeys` | SW9 SW8 SW3 SW2 | SW4 SW1 | 0.85 MB | 32.0 g, 1 h 15 min |
-| 28 | `light-strip-chinless-leftkeys-nodev` | light strip | chinless | left pair | no | 117.4 | `chinless-leftkeys-nodev` | SW9 SW8 SW3 SW2, J6 | SW4 SW1 | 0.85 MB | 32.2 g, 1 h 15 min |
-| 29 | `light-strip-chinless-rightkeys` | light strip | chinless | right pair | yes | 117.4 | `chinless-rightkeys` | SW9 SW8 SW3 SW2 | SW7 SW5 | 0.84 MB | 32.1 g, 1 h 15 min |
-| 30 | `light-strip-chinless-rightkeys-nodev` | light strip | chinless | right pair | no | 117.4 | `chinless-rightkeys-nodev` | SW9 SW8 SW3 SW2, J6 | SW7 SW5 | 0.85 MB | 32.3 g, 1 h 15 min |
-| 31 | `light-strip-chinless-upperkeys` | light strip | chinless | upper pair | yes | 117.4 | `chinless-upperkeys` | SW9 SW8 SW3 SW2 | SW1 SW5 | 0.85 MB | 32.0 g, 1 h 15 min |
-| 32 | `light-strip-chinless-upperkeys-nodev` | light strip | chinless | upper pair | no | 117.4 | `chinless-upperkeys-nodev` | SW9 SW8 SW3 SW2, J6 | SW1 SW5 | 0.85 MB | 32.3 g, 1 h 15 min |
+| 1 | `standard` | touch | bottom keys | all four | yes | 125.0 | (its own) | - | - | 2.82 MB | 37.0 g, 1 h 42 min |
+| 2 | `standard-nodev` | touch | bottom keys | all four | no | 125.0 | (its own) | J6 | - | 2.82 MB | 37.2 g, 1 h 42 min |
+| 3 | `standard-leftkeys` | touch | bottom keys | left pair | yes | 125.0 | (its own) | - | SW4 SW1 | 2.81 MB | 37.0 g, 1 h 39 min |
+| 4 | `standard-leftkeys-nodev` | touch | bottom keys | left pair | no | 125.0 | (its own) | J6 | SW4 SW1 | 2.81 MB | 37.2 g, 1 h 39 min |
+| 5 | `standard-rightkeys` | touch | bottom keys | right pair | yes | 125.0 | (its own) | - | SW7 SW5 | 2.81 MB | 37.0 g, 1 h 39 min |
+| 6 | `standard-rightkeys-nodev` | touch | bottom keys | right pair | no | 125.0 | (its own) | J6 | SW7 SW5 | 2.81 MB | 37.3 g, 1 h 39 min |
+| 7 | `standard-upperkeys` | touch | bottom keys | upper pair | yes | 125.0 | (its own) | - | SW1 SW5 | 2.80 MB | 37.0 g, 1 h 39 min |
+| 8 | `standard-upperkeys-nodev` | touch | bottom keys | upper pair | no | 125.0 | (its own) | J6 | SW1 SW5 | 2.81 MB | 37.2 g, 1 h 39 min |
+| 9 | `light-strip` | light strip | bottom keys | all four | yes | 125.0 | `standard` | - | - | 2.81 MB | 37.4 g, 1 h 43 min |
+| 10 | `light-strip-nodev` | light strip | bottom keys | all four | no | 125.0 | `standard-nodev` | J6 | - | 2.81 MB | 37.6 g, 1 h 43 min |
+| 11 | `light-strip-leftkeys` | light strip | bottom keys | left pair | yes | 125.0 | `standard-leftkeys` | - | SW4 SW1 | 2.79 MB | 37.3 g, 1 h 41 min |
+| 12 | `light-strip-leftkeys-nodev` | light strip | bottom keys | left pair | no | 125.0 | `standard-leftkeys-nodev` | J6 | SW4 SW1 | 2.79 MB | 37.6 g, 1 h 41 min |
+| 13 | `light-strip-rightkeys` | light strip | bottom keys | right pair | yes | 125.0 | `standard-rightkeys` | - | SW7 SW5 | 2.79 MB | 37.4 g, 1 h 40 min |
+| 14 | `light-strip-rightkeys-nodev` | light strip | bottom keys | right pair | no | 125.0 | `standard-rightkeys-nodev` | J6 | SW7 SW5 | 2.79 MB | 37.7 g, 1 h 41 min |
+| 15 | `light-strip-upperkeys` | light strip | bottom keys | upper pair | yes | 125.0 | `standard-upperkeys` | - | SW1 SW5 | 2.79 MB | 37.4 g, 1 h 40 min |
+| 16 | `light-strip-upperkeys-nodev` | light strip | bottom keys | upper pair | no | 125.0 | `standard-upperkeys-nodev` | J6 | SW1 SW5 | 2.79 MB | 37.6 g, 1 h 40 min |
+| 17 | `chinless` | touch | chinless | all four | yes | 119.2 | (its own) | - | SW9 SW8 SW3 SW2 | 2.15 MB | 30.0 g, 1 h 18 min |
+| 18 | `chinless-nodev` | touch | chinless | all four | no | 119.2 | (its own) | J6 | SW9 SW8 SW3 SW2 | 2.16 MB | 30.2 g, 1 h 18 min |
+| 19 | `chinless-leftkeys` | touch | chinless | left pair | yes | 119.2 | (its own) | - | SW9 SW8 SW3 SW2, SW4 SW1 | 2.14 MB | 30.0 g, 1 h 16 min |
+| 20 | `chinless-leftkeys-nodev` | touch | chinless | left pair | no | 119.2 | (its own) | J6 | SW9 SW8 SW3 SW2, SW4 SW1 | 2.14 MB | 30.2 g, 1 h 16 min |
+| 21 | `chinless-rightkeys` | touch | chinless | right pair | yes | 119.2 | (its own) | - | SW9 SW8 SW3 SW2, SW7 SW5 | 2.14 MB | 30.0 g, 1 h 16 min |
+| 22 | `chinless-rightkeys-nodev` | touch | chinless | right pair | no | 119.2 | (its own) | J6 | SW9 SW8 SW3 SW2, SW7 SW5 | 2.14 MB | 30.3 g, 1 h 16 min |
+| 23 | `chinless-upperkeys` | touch | chinless | upper pair | yes | 119.2 | (its own) | - | SW9 SW8 SW3 SW2, SW1 SW5 | 2.14 MB | 30.0 g, 1 h 16 min |
+| 24 | `chinless-upperkeys-nodev` | touch | chinless | upper pair | no | 119.2 | (its own) | J6 | SW9 SW8 SW3 SW2, SW1 SW5 | 2.14 MB | 30.2 g, 1 h 16 min |
+| 25 | `light-strip-chinless` | light strip | chinless | all four | yes | 119.2 | `chinless` | - | SW9 SW8 SW3 SW2 | 2.14 MB | 30.4 g, 1 h 20 min |
+| 26 | `light-strip-chinless-nodev` | light strip | chinless | all four | no | 119.2 | `chinless-nodev` | J6 | SW9 SW8 SW3 SW2 | 2.14 MB | 30.6 g, 1 h 20 min |
+| 27 | `light-strip-chinless-leftkeys` | light strip | chinless | left pair | yes | 119.2 | `chinless-leftkeys` | - | SW9 SW8 SW3 SW2, SW4 SW1 | 2.13 MB | 30.4 g, 1 h 17 min |
+| 28 | `light-strip-chinless-leftkeys-nodev` | light strip | chinless | left pair | no | 119.2 | `chinless-leftkeys-nodev` | J6 | SW9 SW8 SW3 SW2, SW4 SW1 | 2.13 MB | 30.6 g, 1 h 17 min |
+| 29 | `light-strip-chinless-rightkeys` | light strip | chinless | right pair | yes | 119.2 | `chinless-rightkeys` | - | SW9 SW8 SW3 SW2, SW7 SW5 | 2.13 MB | 30.4 g, 1 h 17 min |
+| 30 | `light-strip-chinless-rightkeys-nodev` | light strip | chinless | right pair | no | 119.2 | `chinless-rightkeys-nodev` | J6 | SW9 SW8 SW3 SW2, SW7 SW5 | 2.13 MB | 30.7 g, 1 h 17 min |
+| 31 | `light-strip-chinless-upperkeys` | light strip | chinless | upper pair | yes | 119.2 | `chinless-upperkeys` | - | SW9 SW8 SW3 SW2, SW1 SW5 | 2.12 MB | 30.4 g, 1 h 17 min |
+| 32 | `light-strip-chinless-upperkeys-nodev` | light strip | chinless | upper pair | no | 119.2 | `chinless-upperkeys-nodev` | J6 | SW9 SW8 SW3 SW2, SW1 SW5 | 2.12 MB | 30.6 g, 1 h 17 min |
 
 - **prints the lid of:** the lid never depends on the panel, so a light-strip configuration prints its touch twin's
   lid (the share check asserts it byte for byte). 32 tubs and 16 lids in all.
-- **board must NOT have:** a hard rule; the case does not close over these. Chinless: the four bottom switches hang
-  1.92 mm past the board's bottom edge, into the chin wall. `-nodev`: the lid's lip runs through the dev header's body.
+- **board must NOT have:** a hard rule; the case does not close over these. `-nodev`: the lid's lip runs through the dev header's body.
 - **may leave off:** the switches of the side keys the layout leaves out ([Side-key layouts](#side-key-layouts--leftkeys--rightkeys--upperkeys-any-base)),
   with their ladder resistors. A saving, not a rule: every layout is checked with all five side switches fitted, so
   a fully populated board (Ian's Rev 1.0 and 1.01 boards) fits every configuration.
@@ -143,7 +142,7 @@ and SW1 the right ones, and J6 the dev header.
 | Panel | touch (FT01C) | the touch group (J4 U7 R42 R44 R46 R52), the frontlight group and J3 | | |
 | Panel | light strip | the frontlight group and J3 (the strip's tail plugs into J3) | | the touch group is not used |
 | Chin | bottom keys | SW9 SW8 SW3 SW2 with R60 R18 R19 R20 R4 C27 | | light strip only: trim the Back button's (SW9's) left lug lead to Z 1.7 and cover it with Kapton ([Fitting the strip](#fitting-the-strip)) |
-| Chin | chinless | | **SW9 SW8 SW3 SW2** | keep **R4** (IO1's pull-up), or the firmware must ignore IO1 |
+| Chin | chinless | | | SW9 SW8 SW3 SW2 may stay fitted or be left off; keep **R4** (IO1's pull-up), or the firmware must ignore IO1; light strip with SW9 fitted: trim its left lug lead to Z 1.7 and cover it with Kapton ([Fitting the strip](#fitting-the-strip)) |
 | Dev header | J6 | J6 (with U8 CR2 CR3 F2 R65 R68 R69) | | |
 | Dev header | no J6 | | **J6** | so no light attachment |
 | Side keys | any layout | the layout's switches with their ladder resistors (SW1 + R61, SW4 + R11, SW5 + R35, SW7 + R36 + R73), and R28 C28 | | the left-out switches may stay fitted; SW10 (with R62 R76) and SW11 are on every board |
@@ -409,28 +408,34 @@ all light strip builds alone"), so their tubs are byte for byte as before.
 
 ### chinless (touch-centric)
 
-> **The chinless case needs a board WITHOUT the four bottom switches (SW9, SW8, SW3, SW2) fitted.** They hang
-> 1.92 mm past the board's bottom edge, through where the short chin's wall now is: each one would overlap the tub by
-> 5.4 mm3 (`out/chinless/chin.json`, "DNP"), and the case would not close over them. Order the board with the bottom
-> row off (the builder's "Bottom-row buttons (x4) + ladder" group), or remove them before fitting. It uses the FT01C
-> touch panel (the standard tub's panel stack).
+> **The chinless case takes a board with or without the four bottom switches (SW9, SW8, SW3, SW2)** (2026-12-16).
+> Fitted, they sit in pockets in the chin wall and do nothing (*Bottom switches left on the board*, below; `out/chinless/
+> chin.json` still lists them as "DNP": that is the model without them). With the light strip, a fitted SW9 needs its
+> left lug lead trimmed first ([Fitting the strip](#fitting-the-strip)). It uses the FT01C touch panel (the standard
+> tub's panel stack).
 
 The standard build's FT01C touch panel with **no bottom keys**, and the shortest safe chin.
-- **The chin: 68.2 × 117.4 × 12.7 mm outside** (standard: 125.0, so 7.6 shorter). The chin wall's inner face is at
-  y -0.6 (`BOT_IN`; the keyed builds' is -8.2) and its outside at y -1.8 (`Y0`; keyed -9.4). That leaves 0.60 to
+- **The chin: 68.2 × 119.2 × 12.7 mm outside** (standard: 125.0, so 5.8 shorter). The chin wall's inner face is at
+  y -0.6 (`BOT_IN`; the keyed builds' is -8.2) and its outside at y -3.6 (`Y0`; keyed -9.4). That leaves 0.60 to
   the board's bottom edge, 0.40 with the board 0.2 toward it (the tub-to-board play), and 0.20 with the routed
-  outline's ±0.2 on top (the same with the board ±0.2 in X). That is 0.15 more than the keyed tub's rail face, which
-  stands 0.45 off the board's edge and has been printed and assembled. -0.4 would leave 0.0 at the worst stack, so
-  -0.6 is as short as it safely goes.
-- **The wordmark** is on the back since 2026-10-23, like every build's: `LOGO_BACK_WORDMARK` y 12.55 (ink y 9.00-16.11), above
-  its grip grooves (at y 2 / 4 / 6, a groove's top edge at 6.4), and the chin face is plain. The back icon follows the
-  case's centre (y 56.9, was 53.1), 44 mm above the wordmark's centre (31 mm clear of its ink). (Until then the wordmark was engraved on the face below the
+  outline's ±0.2 on top (the same with the board ±0.2 in X).
+- **Bottom switches left on the board (2026-12-16).** A board bought assembled has SW9, SW8, SW3 and SW2 on it, and
+  the case closes over them: behind each, the tub has a pocket in the chin wall (`params.SWITCH_POCKET`: 8.6 wide,
+  back face y -2.7, open to the parting line, top z 0.25), and the lid's wall steps back 0.35 inside for the APEM
+  MJTP1117's body. 0.9 mm of wall, two lines, is left outside; nothing presses the switches. The TS365ZJ's plunger
+  face is at y -2.2 (-2.4 with its tip tolerance). `chin_check` puts both switch types in the pockets, at home and on
+  the way in, with the board up to 0.2 toward the chin: 0 mm3 of overlap (the 117.4 mm case fails it). Until
+  2026-12-16 the wall was 1.2 thick and the board had to be without them; the 1.8 mm was added outward, so the inside
+  is as it was.
+- **The wordmark** is on the back since 2026-10-23, like every build's: `LOGO_BACK_WORDMARK` y 10.75 (ink y 7.20-14.31), above
+  its grip grooves (at y 0.2 / 2.2 / 4.2, a groove's top edge at 4.6), and the chin face is plain. The back icon follows the
+  case's centre (y 56.0), 45 mm above the wordmark's centre. (Until then the wordmark was engraved on the face below the
   window, centred: `LOGO` y 6.605, computed from the 35-degree bevel; the light-strip chinless builds' y 6.95.)
 - No keys, cranks, rod, gate, rail, key openings, hook slots or rim relief: the rim is square along the chin (there is no seam V since 2026-10-23). It
   needs no rod, no gate, no coupons and no `ROD.txt` steps. The five side keys are part of the lid, as in every build.
 - **Prints:** plate 3 "Chinless case" of `print/silkscreen-426-plates.3mf` (plate 4 of the CC2 file): `print/4.26/tub-chinless`,
   `lid-chinless` (its side keys get the same supports as on the standard case) and the shared `midplate`. The
-  OrcaSlicer CLI slices the plate in about 1 h 16 min (31.8 g), with supports only under the lid's five side-key
+  OrcaSlicer CLI slices it in about 1 h 18 min (30.0 g, the CC2 project), with supports only under the lid's five side-key
   hinges.
 - What changes from the standard tub and lid (everything else is the same: `chin.json` compares the tub above y 11
   and the lid away from the chin and the back icon with the standard build's, 0.0 mm3 apart):
@@ -438,31 +443,33 @@ The standard build's FT01C touch panel with **no bottom keys**, and the shortest
     R3.8 tray corner; the least is `BOT_IN` + 2.13).
   - The lid's Ø6 H3/H4 bosses would stand 0.6 from the chin wall, a slot narrower than two lines, so each runs into
     the wall as a 6 mm wide block of its own height. The screws' holes and counterbores are unchanged; their
-    counterbores' wall to the back's edge round is 0.7 at the bed plane, 1.35 at the first layer's mid-plane and 2.7
+    counterbores' wall to the back's edge round is 2.5 at the bed plane, 3.1 at the first layer's mid-plane and 4.5
     at their ceiling (the top screw's counterbore already runs into its round, and prints).
-  - The grip grooves keep their distance from the bottom edge: y 2, 4 and 6, 2.15 clear of the counterbores.
+  - The grip grooves keep their distance from the bottom edge: y 0.2, 2.2 and 4.2, 2.15 clear of the counterbores.
 - Every bottom-key feature is gated on `P.BOTTOM_KEYS`, and `chin_check` proves each one absent, the lid's blocks and
   grooves present, the logo centred and the board's clearance (`out/chinless/chin.json`). `slice_check.py` reads the
-  sliced tub and lid back: chin wall, skin, empty cavity; the lid's blocks and grooves; and neither needs a support
+  sliced tub and lid back: chin wall and switch pockets, skin, empty cavity; the lid's blocks and grooves; and neither needs a support
   over the chin.
 - Assembly: as the standard build, without the bottom keys' steps (keys, cranks, rod, gate).
 
 ### light-strip-chinless
 
 The chinless chin with the light strip's front: the plain GDEY0426T82 panel and the Silkscreen light strip as in the
-[light-strip build](#light-strip-variant), no bottom keys, 117.4 mm. Nothing new in it: its tub is the light-strip
+[light-strip build](#light-strip-variant), no bottom keys, 119.2 mm. Nothing new in it: its tub is the light-strip
 tub's front and the chinless tub's chin (`chin_check` compares it with its keyed twin, `light-strip`, and
 `strip_check` gives the keyed light strip's numbers without the SW9 rows), and it prints the chinless lid (the lid
 never depends on the panel; the share check asserts the lid, the side keys and the midplate equal to `chinless`'s).
-- **Board:** as chinless, **without the bottom-row buttons (SW9, SW8, SW3, SW2)**; keep R4 (IO1's pull-up), or tell
-  the firmware it is chinless. No Back-button (SW9) lead to trim (the keyed light strip's fitting step).
+- **Board:** as chinless: the bottom-row buttons (SW9, SW8, SW3, SW2) may stay fitted or be left off; keep R4
+  (IO1's pull-up), or tell the firmware it is chinless. **If SW9 is fitted, trim its left lug lead and cover it
+  with Kapton** (fitting step 1, as on the keyed light strip): the strip's tail is the same and the lead comes within
+  0.1 mm of it. No check reads this on the chinless build (`chin_check` and `strip_check` leave SW9 out).
 - **Navigation:** the page keys and power only (no touch, no bottom row).
 - **Prints:** plate 5 "Light-strip chinless case" of the author's CC2 plate file only (`print/cc2-local/`, not in git; the public file has no light-strip builds):
   `print/4.26/tub-light-strip-chinless`, `lid-chinless` (its side keys' supports as on the other cases) and the
   shared `midplate`.
 - **Showcase:** the fourth 4.26 build, "Light-strip chinless" (`lc`, 2026-10-07), in the page built in
   `docs/showcase/` (the published page gets it when it is next republished): its tub, the chinless lid, the plain
-  panel and the strip, and the strip card in place (no SW9 lead, no bottom-key step). The zip carries its tub's STL;
+  panel and the strip, and the strip card in place (it draws no SW9, and has no bottom-key step). The zip carries its tub's STL;
   the STEP stays in `print/4.26/` (with it the page's 4.26 model file would pass 16 MB).
 
 ### -nodev: no dev header (any base and layout)
@@ -563,9 +570,9 @@ gate's STEP is in its print pose, like its STL):
   gate coupon (`coupon-gate`) are shared: print one set either way.
 - `tub-standard` or `tub-light-strip`: the one that matches your panel.
 - `tub-chinless` and `lid-chinless`: the chinless build's own tub and lid (with the shared midplate; no bottom-key
-  parts). **Board without SW9/SW8/SW3/SW2** (above).
+  parts). The bottom-row buttons may stay fitted (above).
 - `tub-light-strip-chinless`: the light-strip chinless build's tub; with `lid-chinless` and the shared midplate.
-  **Board without SW9/SW8/SW3/SW2** (above).
+  The bottom-row buttons may stay fitted; trim a fitted SW9's lead (above).
 - `ROD.txt`: the bottom keys' rod (63.25 mm of 1.75 filament, tapered tip) and its printed gate. No
   screw but the lid's three.
 - `print/silkscreen-426-plates.3mf` (one level up, beside the 3.68's): a generic OrcaSlicer project with the released builds
@@ -610,8 +617,8 @@ are not supported. `make_plates.py configs --printer cc2` writes Ian's Elegoo Ce
 `out/configs-cc2/` (the plate file's presets and 256 mm layout; byte for byte the files of before 2026-10-11): only
 when asked, never by the pipeline. The library's part files are the same in both folders; only the settings file,
 the recipes and the 3MFs differ.
-Each file is about 1.24 MB with bottom keys
-and 0.86 MB chinless, because every copy of a part points at the part's one model file (`out/configs/library/`: one
+Each file is about 2.8 MB with bottom keys
+and 2.1 MB chinless, because every copy of a part points at the part's one model file (`out/configs/library/`: one
 file per distinct part, 54 for all 32: 32 tubs, 16 lids and one each of the midplate, key-426, crank-T, crank-M,
 gate and rod jig; `recipes/<slug>.json` lays each project out, and `index.json` lists the files). A part's object
 ids are fixed by its role, so a file's bytes never depend on which other configurations a run writes. The pipeline
@@ -804,7 +811,7 @@ main's built parts first and failed there (§8).
   one that needed the thumb to sink in.
 - **The wordmark on the back, above the grip grooves.** `LOGO_BACK_WORDMARK`: 40.0 mm wide, 7.11 tall, 0.4 deep,
   mirrored so it reads from behind, centred on x 30, `y = max(GRIP_GROOVES_Y) + 6.55`: **y 4.95 on the keyed
-  builds (ink y 1.40-8.51, 2.6 above the top groove's edge), y 12.55 on the chinless builds (ink 9.00-16.11)**. It is
+  builds (ink y 1.40-8.51, 2.6 above the top groove's edge), y 10.75 on the chinless builds (ink 7.20-14.31)**. It is
   4.1 clear of the H3 / H4 counterbores and 35 / 31 mm below the book icon (keyed / chinless). The back is solid to
   +1.2 under it (0.8 of floor left). The chin is plain (`LOGO = None`, the old place kept as `LOGO_CHIN` for the
   checks); the grip grooves stay.
@@ -919,6 +926,13 @@ stood in the way of fitting the cell and of a pack that swells.
   across and 5.3 along (`asprinted.latch_roots`); no midplate material behind the plate round the cell and nothing of
   the lid up to it (`battery_free`). Every latch's dead band is read too.
 - **Not printed.** The strength of the new roots and the force to open are model figures.
+
+## Chinless takes the bottom switches (2026-12-16)
+
+Ian's first chinless print (the 117.4 mm case): a board with its bottom buttons soldered on did not close into it.
+The chin wall is now 3.0 thick with a pocket behind each bottom switch ([chinless](#chinless-touch-centric)). The
+slide-on cover for the chinless builds is 1.8 mm longer to match, so a cover printed before 2026-12-16 does not fit
+the new case. **Not printed.**
 
 ## Bottom keys (Rev L): bell crank and sliding key
 
@@ -1716,7 +1730,7 @@ mouth. Whatever length the path does not use goes into the U. There are two case
 
 | | |
 |---|---|
-| Envelope | 68.2 × 125.0 × 12.7 mm (Rev L: the chin +1.0); 71.2 mm across the side-button pads. Chinless build: 68.2 × 117.4 × 12.7 |
+| Envelope | 68.2 × 125.0 × 12.7 mm (Rev L: the chin +1.0); 71.2 mm across the side-button pads. Chinless build: 68.2 × 119.2 × 12.7 |
 | Printed parts | 11, in PLA: tub, lid (the five side keys are part of it), midplate, four bottom keys and their four cranks. Plus an optional printable PCBA dummy for test fits, and the chin and gate coupons |
 | Hardware | 3 × M2×10 socket head cap (ISO 4762; a pan head, ISO 7045, also fits), thread-forming into printed holes; 63.25 mm of 1.75 mm PLA filament for the cranks' rod (held by a printed gate, no screw); a straightened paperclip for service. No foam, tape, inserts or other bought parts |
 | Printer | Elegoo Centauri Carbon 2, 0.4 mm nozzle, 0.20 mm layers, Elegoo PLA. Supports only under the side keys' hinge notches (§7) |
@@ -2397,7 +2411,7 @@ from y 9.6 up (7.6 until 2026-12-04: the 2.0 gives the screen's ribbons more roo
     hid a tenth of misalignment).
 - **Wordmark:** the site's logo SVG (`hardware/logo/silkscreen-logo.svg`), lettering only, 40 mm wide
   and engraved 0.4 mm deep in the lid's back, above the grip grooves (since 2026-10-23; before, in the tub's chin). It is
-  mirrored so it reads from behind; `LOGO_BACK_WORDMARK` y 4.95 (ink y 1.40-8.51), y 12.55 on the chinless builds. The
+  mirrored so it reads from behind; `LOGO_BACK_WORDMARK` y 4.95 (ink y 1.40-8.51), y 10.75 on the chinless builds. The
   chin face is plain. With the two-colour logo switched on its recess is filled by a part in filament 2 (below).
   - A 0.055 mm bold keeps the e's crossbar at about 0.38 mm.
   - Features under 0.24 mm are filtered out, because a face-down first layer can't make them.
@@ -2503,7 +2517,9 @@ switch pressed. The bottom keys have no gap face up (each rests on its crank, an
 - 0.2 mm layers, three or more perimeters, no supports, except under the lid's side keys (2026-09-30, Ian):
   for TAB_HINGE (3.0) from each key's root the foot is cut away up to TAB_FOOT (1.05) above the bed, and the bar
   over that notch prints over air (laid as overhang wall, not bridge). Each notch gets a 4-layer grid with one 0.2 air
-  layer under the bar, no interface, 0.4 off the walls. The plate file sets it: the lid alone has manual supports
+  layer under the bar, no interface, 0.4 off the walls; since 2026-12-16 the grid is a closed loop with rungs (two support wall
+  loops, 0.4 line spacing, 30 mm/s), and `configs_slice` reads it back (no loose end over nothing, no run over it longer than 1.8 mm, 40 mm/s; line
+  width 0.42). The plate file sets it: the lid alone has manual supports
   and one support enforcer per key (`make_plates.py`, LID_SUPPORT and side_key_enforcers). Nothing else on any part
   is supported; the screw counterbores print as stepped bridges (§5.8 Screws). `print/README.md` has the settings
   for slicing the loose STL.

@@ -77,8 +77,8 @@ OrcaSlicer 2.4.0-dev and should open in OrcaSlicer 2.3.2 and later (checked in t
   - the bottom keys and the cranks sit on a **2-layer raft**, with elephant-foot compensation 0; the cranks also use
     Arachne walls;
   - the gates have elephant-foot compensation 0;
-  - the lid has manual supports, build plate only, inside one enforcer per side key, the power key included
-    (5 on a four-key layout, 3 on a two-key layout and on the 3.68). Nothing else is supported.
+  - the lid has manual supports, build plate only, inside one enforcer per side key, the power key included,
+    each a small closed loop printed slowly (5 on a four-key layout, 3 on a two-key layout and on the 3.68). Nothing else is supported.
 - If OrcaSlicer asks on a printer change whether to keep the project's changed settings, keep them. Do not switch on
   automatic supports.
 - **Plates:** plate 1 is the case. A case with bottom keys also has plate 2, four `crank-M` cranks, which you print
@@ -106,9 +106,9 @@ figure for every file is in the table under the list below.
 - **Bottom keys** (`standard`): four bell-crank keys under the screen, for the board's Back, OK, Left and Right buttons (SW9, SW8, SW3, SW2). The case is
   68.2 × 125.0 × 12.7 mm. Plate 1 holds the tub, the lid, the midplate, 4 keys (`key-426`), 4 `crank-T`, 2 gates (one
   is a spare) and the rod jig: 14 objects.
-- **Chinless:** no bottom keys; touch does OK and Back. The case is 68.2 × 117.4 × 12.7 mm. Plate 1 holds the tub, the
-  lid and the midplate: 3 objects. **The board must not have the four bottom-row buttons (SW9, SW8, SW3, SW2):** they hang 1.9 mm past its bottom
-  edge into the chin wall. Keep R4 (their 10 kΩ pull-up).
+- **Chinless:** no bottom keys; touch does OK and Back. The case is 68.2 × 119.2 × 12.7 mm. Plate 1 holds the tub, the
+  lid and the midplate: 3 objects. The four bottom-row buttons (SW9, SW8, SW3, SW2) may stay soldered on: each sits in a
+  pocket in the chin wall and cannot be pressed. If you leave them off, keep R4 (their 10 kΩ pull-up).
 - **Side keys,** as you hold the reader with the screen toward you: the left pair is the upper and lower keys on the
   left edge (SW7, SW5), the right pair the upper and lower keys on the right edge (SW4, SW1), and the upper pair the top
   key on each side (SW7, SW4). The power button (SW10, top of the right edge) is on every case. A key left out is plain wall; its switch may stay on the board.

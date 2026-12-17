@@ -82,6 +82,14 @@ KEY_BED_L2 = 0.60                   # share of the second layer (in the base box
                                     # 76 %; 'square': 1.70, 94 %)
 
 
+KEY_SUP_SPAN_MM = 1.8               # mm: above a key's support's first layer no line of it runs further over nothing, and
+                                     # none ends there (2026-12-16: the plain grid's open zigzag, as Ian printed it, had
+                                     # 2.3 mm runs and loose ends; the walled block 1.34 at most, held both ends)
+KEY_SUP_FILL = 0.85                 # a support layer above the first is a closed shape: each piece of it encloses a
+                                     # hole, or covers this much of its convex hull (solid). The open zigzag did neither
+KEY_SUP_SPEED = 40                  # mm/s: a key's support above its first layer prints no faster (was 150 on the CC2)
+
+
 def read_gcode(path, objects):
     """Per object (by box on the bed): extrusion (mm of E) of the part and of the support roles, the support's top z
     and, for the lid, the support per enforcer; plus what lies on no object. The G-code's X, Y are the bed's less the
@@ -153,7 +161,7 @@ def read_gcode(path, objects):
 
 
 def side_key_lines(path, zones, pad=1.0):
-    """[{z: {'part': [(a, b, w)], 'sup': [(a, b, w)]}}], one per zone (index.json's 'key_zones' boxes, bed x0 y0 x1
+    """[{z: {'part': [(a, b, w)], 'sup': [(a, b, w)], 'sup_v': [mm/s]}}], one per zone (index.json's 'key_zones' boxes, bed x0 y0 x1
     y1): every extrusion of the G-code that comes within pad of the zone, up to its 'top', with its ;WIDTH, in bed
     coordinates (the extruder offset added back, as read_gcode does)."""
     t = path.read_text(errors='ignore')
@@ -162,7 +170,7 @@ def side_key_lines(path, zones, pad=1.0):
     boxes = [(q['box'][0] - pad, q['box'][1] - pad, q['box'][2] + pad, q['box'][3] + pad, q['top'] + 0.5)
              for q in zones]
     out = [{} for _ in zones]
-    role, z, w, x, y = None, 0.0, 0.42, 0.0, 0.0
+    role, z, w, x, y, f = None, 0.0, 0.42, 0.0, 0.0, 0.0
     for line in t.splitlines():
         if line.startswith(';TYPE:'):
             role = line[6:].strip()
@@ -171,16 +179,19 @@ def side_key_lines(path, zones, pad=1.0):
         elif line.startswith(';WIDTH:'):
             w = float(line[7:])
         elif line.startswith(('G1 ', 'G0 ')):
-            v = {q[0]: float(q[1:]) for q in line.split(';')[0].split()[1:] if q[0] in 'XYE' and len(q) > 1}
+            v = {q[0]: float(q[1:]) for q in line.split(';')[0].split()[1:] if q[0] in 'XYEF' and len(q) > 1}
             nx, ny = v.get('X', x), v.get('Y', y)
+            f = v.get('F', f)
             if (line[:2] == 'G1' and v.get('E', 0.0) > 0 and (nx, ny) != (x, y) and role is not None
                     and role not in NOT_PART):
                 a, b = (x + ox, y + oy), (nx + ox, ny + oy)
                 for i, (x0, y0, x1, y1, top) in enumerate(boxes):
                     if (z <= top and max(a[0], b[0]) >= x0 and min(a[0], b[0]) <= x1 and max(a[1], b[1]) >= y0
                             and min(a[1], b[1]) <= y1):
-                        d = out[i].setdefault(round(z, 3), {'part': [], 'sup': []})
+                        d = out[i].setdefault(round(z, 3), {'part': [], 'sup': [], 'sup_v': []})
                         d['sup' if role in SUPPORT else 'part'].append((a, b, w))
+                        if role in SUPPORT:
+                            d['sup_v'].append(f / 60)
             x, y = nx, ny
     return out
 
@@ -233,7 +244,27 @@ def side_key_read(layers, zone):
     # the support: on the bed or on the support under it (a piece that starts in mid-air, or on the lid, prints a
     # loose strand by the key; 2026-10-12: with the 3.68's hinge notch 1.26 tall, Orca laid one beside each root)
     sup_floating, below = [], None
+    air, speed, span, loose = 0.0, 0.0, 0.0, 0          # above the support's first layer: line over nothing
+    open_ = 0                                           # and its layers there that are open lines, not closed
     for z in sorted(sup):
+        if below is not None:
+            paths = []                                  # consecutive moves joined into the path the nozzle runs
+            for p, q, _ in layers[z]['sup']:
+                if paths and abs(paths[-1][-1][0] - p[0]) < 1e-3 and abs(paths[-1][-1][1] - p[1]) < 1e-3:
+                    paths[-1].append(q)
+                else:
+                    paths.append([p, q])
+            for path in paths:
+                bare = shapely.difference(shapely.intersection(shapely.linestrings(np.array(path)), clip), sup[below])
+                for s in getattr(bare, 'geoms', [bare]):
+                    if shapely.length(s) < 0.05:
+                        continue
+                    air += float(s.length)
+                    span = max(span, float(s.length))   # an end of the run that is not on material hangs free
+                    loose += any(shapely.distance(sup[below], shapely.points(e)) > 0.02 for e in (s.coords[0], s.coords[-1]))
+            speed = max(speed, *layers[z]['sup_v'])
+            for q in getattr(sup[z].intersection(clip), 'geoms', [sup[z].intersection(clip)]):
+                open_ += q.area >= 0.3 and not q.interiors and q.area < KEY_SUP_FILL * q.convex_hull.area
         g = sup[z].intersection(clip)
         for q in getattr(g, 'geoms', [g]):
             if q.area < 0.005:
@@ -246,7 +277,9 @@ def side_key_read(layers, zone):
     worst = max((o['mm2'] for o in over), default=0.0)
     return {'layers': len(own), 'floating': floating, 'over_air': over, 'over_air_mm2_max': worst,
             'reach_max': round(reach[0], 3), 'reach_at': reach[1], 'support_layers': len(sup),
-            'support_floating': sup_floating,
+            'support_floating': sup_floating, 'support_air_mm': round(air, 2), 'support_span_mm': round(span, 2),
+            'support_loose_ends': int(loose), 'support_open_layers': int(open_), 'support_speed_max': round(speed),
+            'support_ok': len(sup) >= 2 and not open_ and not loose and span <= KEY_SUP_SPAN_MM and speed <= KEY_SUP_SPEED,
             'ok': bool(own) and not floating and worst <= KEY_OVER_AIR_MM2 and not sup_floating}
 
 
@@ -254,7 +287,8 @@ def side_key_reads(path, zones):
     """{key: side_key_read} for a plate's G-code and its lid's side-key zones, memoised (cache.memo: 3 s a lid) by the
     G-code's bytes, the zones and this read-back's code and limits."""
     import inspect
-    parts = [cache.sha(path.read_bytes()), zones, [KEY_REACH, KEY_OVER_AIR_MM2, KEY_STAND, KEY_SUP_BELOW],
+    parts = [cache.sha(path.read_bytes()), zones,
+             [KEY_REACH, KEY_OVER_AIR_MM2, KEY_STAND, KEY_SUP_BELOW, KEY_SUP_SPAN_MM, KEY_SUP_SPEED, KEY_SUP_FILL],
              inspect.getsource(side_key_lines), inspect.getsource(side_key_read)]
     return cache.memo('side-keys', parts, lambda: {q['name']: side_key_read(lines, q)
                                                    for q, lines in zip(zones, side_key_lines(path, zones))})
@@ -419,6 +453,12 @@ def check(slug, entry, dest, r):
                         {k: {'floating': v['floating'][:3], 'support_floating': v['support_floating'][:3],
                              'over_air_mm2_max': v['over_air_mm2_max'], 'reach_max': v['reach_max'],
                              'reach_at': v['reach_at']} for k, v in reads.items()})
+                verdict(f'plate {n}: each side key\'s support on the {o["name"]} is a closed block: above its first layer '
+                        f'no layer is an open line, no line of it ends over nothing or runs more than {KEY_SUP_SPAN_MM} mm over it; {KEY_SUP_SPEED} mm/s at most',
+                        len(reads) == len(o['enforcers']) and all(v['support_ok'] for v in reads.values()),
+                        {k: {'over_nothing_mm': v['support_air_mm'], 'longest_mm': v['support_span_mm'],
+                             'loose_ends': v['support_loose_ends'], 'open_layers': v['support_open_layers'], 'speed_max': v['support_speed_max'],
+                             'layers': v['support_layers']} for k, v in reads.items()})
                 bases = side_key_bases(g, o['key_zones'])
                 p['objects'][o['name']]['side_key_bases'] = bases
                 what, value = side_key_base_row(bases)

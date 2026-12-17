@@ -14,9 +14,10 @@ import hw
 #                        plain GDEY0426T82 with the Silkscreen light strip on its left border (the light-strip block at
 #                        the end of this file): its own tub, every other part the standard's
 #   chin   BOTTOM_KEYS   bottom keys (BACK OK LEFT RIGHT: keys, cranks, rod, gate), or chinless (2026-10-04, Ian:
-#                        "touch-centric"): no keys, cranks, rod, gate, rail, openings or slots. A chinless board must
-#                        have SW9/SW8/SW3/SW2 NOT fitted (they hang 1.92 past the board's bottom edge). Its chin is the
-#                        shortest safe one (BOT_IN): 117.4 mm tall, not 125.0. The light-strip chinless (Ian,
+#                        "touch-centric"): no keys, cranks, rod, gate, rail, openings or slots. A chinless board may keep
+#                        SW9/SW8/SW3/SW2 (2026-12-16: they hang 1.92 past the board's bottom edge, into pockets in the
+#                        chin wall, SWITCH_POCKET). Its chin is the shortest safe one (BOT_IN) with two lines of wall
+#                        behind those pockets: 119.2 mm tall, not 125.0. The light-strip chinless (Ian,
 #                        2026-10-07: it "is the chinless build") is the chinless chin + the light-strip front: it has
 #                        no touch and no bottom row, so its keys are the page keys and power
 #   sides  TAB_ROOTS     the page keys the case has (variants.SIDE_SETS): all four, the left pair, the right pair or
@@ -124,12 +125,21 @@ TOP_IN = 113.4                            # J6 header face at 113.15, battery to
 TOP_WALL = 2.2                            # thick enough to seat the top screw's boss and counterbore
 Y1 = TOP_IN + TOP_WALL                    # 115.6
 # chin, Rev L +1.0 (Ian): room for the crank's input arm. chinless: nothing is below the board but its own bottom
-# edge (y 0, the bottom switches not fitted), so the chin wall's inner face goes to 0.6 off it: 0.6 / 0.4 / 0.2 with
+# edge (y 0; the bottom switches, if left on, sit in pockets: SWITCH_POCKET), so the chin wall's inner face goes to 0.6 off it: 0.6 / 0.4 / 0.2 with
 # the board 0 / 0.2 / 0.4 toward it (the tub-board offset +-0.2, then the routed outline's +-0.2), 0.15 more than the
 # keyed tub's rail face (0.45 off the edge, printed and assembled) everywhere in that stack. -0.4 would leave 0.0.
 BOT_IN = -8.2 if BOTTOM_KEYS else -0.6
-BOT_WALL = 1.2
-Y0 = BOT_IN - BOT_WALL                    # -9.4
+# chinless (2026-12-16, Ian: a board with its bottom switches still soldered on must close, behind more than one line of
+# wall): the chin wall is 3.0, not 1.2, all of it added outward, and behind each switch the tub has a blind pocket, open
+# to the parting line. The TS365ZJ on the JLC boards reaches furthest: plunger face y -2.2, -2.4 with its tip
+# tolerance, -2.6 with the board 0.2 toward the chin; the pocket goes to -2.7 and leaves 0.9 (two lines) outside it.
+BOT_WALL = 1.2 if BOTTOM_KEYS else 3.0
+Y0 = BOT_IN - BOT_WALL                    # -9.4; chinless -3.6
+# x: each switch's middle (its footprint's origin is 2.5 to +x of it). half: the MJTP1117's body (4.04) and 0.26.
+# z1: over the bodies (top at z 0). lid_relief: the MJTP's body reaches 0.08 past BOT_IN below the parting line (0.28
+# with the board 0.2 toward the chin), so the lid's wall steps back there too, inside, from lid_z0 up
+SWITCH_POCKET = None if BOTTOM_KEYS else dict(x=tuple(round(hw.footprints()[r]['cad'][0] - 2.5, 3) for r in hw.BOTTOM_SWITCHES),
+                                              half=4.3, y=-2.7, z1=0.25, lid_relief=0.35, lid_z0=-4.75)
 CORNER_R = 5.0                            # plan-view corner radius
 FRONT_EDGE_R = 1.8                        # front face to side: 9 layers at 0.2, keeps >=0.8 wall at the pocket step
 BACK_EDGE_R = 2.0                         # back face to side
@@ -198,13 +208,13 @@ LOGO_BACK = dict(svg='hardware/logo/silkscreen-icon.svg', painter=True, mirror=T
 # shallow grooves across the back's lower edge; chinless: the same distances from the bottom edge (Y0 + 3.8 / 5.8 /
 # 7.8), between the H3 / H4 counterbores (x 8-52 stays 2.15 clear of them). Literals, not Y0 + ...: -9.4 + 3.8 is
 # -5.599999999999999 in floats
-GRIP_GROOVES_Y = (-5.6, -3.6, -1.6) if BOTTOM_KEYS else (2.0, 4.0, 6.0)
+GRIP_GROOVES_Y = (-5.6, -3.6, -1.6) if BOTTOM_KEYS else (0.2, 2.2, 4.2)
 GRIP_GROOVE = dict(x=(8.0, 52.0), width=0.8, depth=0.35)
 LOGO = None                              # the chin is plain since 2026-10-23 (the wordmark is on the back: LOGO_BACK_WORDMARK;
                                           # LOGO_CHIN keeps the old place for the checks that prove the chin plain)
 # The wordmark on the back above the grip grooves (2026-10-23, Ian, after Emily B (mixmastermouse)'s edit), mirrored so it
 # reads right from behind. Ink 7.11 tall, 40.0 wide: keyed y 4.95 (ink 1.40..8.51, 2.6 above the top groove's edge),
-# chinless y 12.55 (ink 9.00..16.11; the grooves are at 2 / 4 / 6).
+# chinless y 10.75 (ink 7.20..14.31; the grooves are at 0.2 / 2.2 / 4.2).
 LOGO_BACK_WORDMARK = dict(LOGO_CHIN, mirror=True, x=(X0 + X1) / 2, y=max(GRIP_GROOVES_Y) + 6.55, weight=0.12)
 
 # ---- display ribbons: see panel.py (drawn 1:1 from the FT01C drawing) ----------------------

@@ -24,7 +24,10 @@ on the printer. Open design work is in `enclosures/OPEN-WORK.md`. Machine paths 
 ## What Ian wants
 
 - **Parts fit as printed.** No sanding, no tuning prints. Never ask him to measure anything.
-- **Supports:** none, except the lid's side-key enforcers.
+- **Supports:** none, except the lid's side-key enforcers. Don't drop those on the strength of a slice: a clean
+  bridge in the G-code is not a clean print.
+- **Chinless takes any board:** it must close with the four bottom switches still soldered on (2026-12-16), behind
+  at least two lines of wall.
 - **Simple:** few parts. Bought hardware is screws only: M2 socket head caps (ISO 4762) are what he uses, and a pan
   head must also fit. The 3.68 takes four M2 x 8, the 4.26 three M2 x 10.
 - **Slicers:** OrcaSlicer only. Other slicers are not supported. Ian prints on an Elegoo Centauri Carbon 2 (CC2) and

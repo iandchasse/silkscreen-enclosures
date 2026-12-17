@@ -136,8 +136,8 @@ Remove-Item Env:SILKSCREEN_VARIANT   # or build.py builds only that one next tim
 & $py -B src/build.py --only standard-nodev,chinless-nodev   # other 4.26 builds, side by side; print/4.26/ untouched
 ```
 
-The 4.26's third print build, `chinless`, has no bottom keys and a 117.4 mm case; its board must not have
-the bottom-row buttons (SW9/SW8/SW3/SW2) fitted. It has its own tub and lid in `print/4.26/` (`tub-chinless`, `lid-chinless`) and is plate 3
+The 4.26's third print build, `chinless`, has no bottom keys and a 119.2 mm case; the board's bottom-row
+buttons (SW9/SW8/SW3/SW2) may stay fitted. It has its own tub and lid in `print/4.26/` (`tub-chinless`, `lid-chinless`) and is plate 3
 of the public 4.26 plate file (plate 4 of the author's CC2 file). The fourth, `light-strip-chinless` (the same with the light strip's panel), has its own tub
 (`tub-light-strip-chinless`) and prints the chinless lid: plate 5 of the CC2 file only. So run `mechanics.py`, `dummy.py` and `plates.py`
 for both too (the loop above) before `make_plates.py`. Any other configuration (`-nodev`: the dev header not fitted; a side-key

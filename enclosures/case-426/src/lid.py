@@ -44,7 +44,13 @@ def build(keys=True):
     handle them as separate bodies, because they move)."""
     body = outer_body()
     lid = body.intersect(box(P.X0 - 1, P.X1 + 1, P.Y0 - 1, P.Y1 + 1, P.Z_BACK - 1, P.SEAM))
-    lid = lid.cut(rbox(P.X0 + RIM, P.X1 - RIM, P.Y0 + RIM, P.Y1 - RIM, P.LID_FLOOR_IN, P.SEAM + 1, P.CORNER_R - RIM))
+    # (chinless: the chin wall is P.BOT_WALL, thicker than RIM; its inner face is BOT_IN in both halves)
+    lid = lid.cut(rbox(P.X0 + RIM, P.X1 - RIM, P.Y0 + RIM if P.BOTTOM_KEYS else P.BOT_IN, P.Y1 - RIM, P.LID_FLOOR_IN,
+                       P.SEAM + 1, P.CORNER_R - RIM))
+    if P.SWITCH_POCKET:                                      # the MJTP1117's body, if it is left soldered on
+        q = P.SWITCH_POCKET
+        for x in q['x']:
+            lid = lid.cut(box(x - q['half'], x + q['half'], P.BOT_IN - q['lid_relief'], P.BOT_IN + 0.01, q['lid_z0'], P.SEAM + 1))
     fps = hw.footprints()
     adds, cuts = [], []
 

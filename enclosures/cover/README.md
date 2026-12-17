@@ -34,7 +34,7 @@ ridge stands 0.9 mm inside the end face instead of 0.7, with a longer, softer pr
 | Cover (`print/cover/`) | Fits | Plate | Size (mm) | Print time, generic / CC2 | PLA |
 |---|---|---|---|---|---|
 | `4.26/cover-keyed` | the 16 4.26 builds with bottom keys: `standard` and `light-strip`, each with all four side keys, the left pair, the right pair or the upper pair, with or without J6 | 1 | 71.7 x 128.6 x 17.4 | 1 h 17 / 40 min | 22.6 g (23.7 g CC2) |
-| `4.26/cover-chinless` | the 16 chinless builds: `chinless` and `light-strip-chinless`, every layout | 2 | 71.6 x 121.0 x 17.0 | 1 h 11 / 37 min | 20.8 g (22.0 g CC2) |
+| `4.26/cover-chinless` | the 16 chinless builds: `chinless` and `light-strip-chinless`, every layout | 2 | 71.6 x 122.8 x 17.0 | 1 h 11 / 37 min | 21.0 g (22.2 g CC2) |
 | `3.68/cover-standard` | the 3.68 standard build | 3 | 71.7 x 111.5 x 17.8 | 1 h 11 / 36 min | 20.5 g (21.4 g CC2) |
 
 The 4.26 light-strip builds share the standard's envelope, so one cover serves both. The 3.68 light strip is unreleased and has no cover.
@@ -157,7 +157,7 @@ geometry, kept as `ref/old-27bbdaf-keyed.stl`) it finds 291 convex edge segments
 | ridge | stands 0.9 inside the end face on the flat (phase 2: 0.7) | 0.2 left at home; strain at the root 1.03 % (0.89); first touch on the way on at 22.8-22.9 degrees (21.2 on the 3.68; limit 25), all four poses |
 | plate over the screen | solid: 2.8 keyed, 2.4 chinless, 3.0 on the 3.68 | rest gap to the glass 1.37 mm (1.35); estimated press to touch it 155 / 98 / 225 N (stiffness 113 / 71 / 167 N/mm; Navier, simply supported on the opening, E 3000, Poisson 0.35, central point load) |
 | border lines | a rounded rectangle, 0.8 wide, 0.4 deep, 2.5 and 4.5 mm in from the scallop's narrow middle, R4 / R2 corners | 6.4 mm from the logos; at least 1.0 mm from the slits' round ends; plate behind them 0.8 mm solid or more |
-| footprint | 71.7 x 128.6 / 121.0 / 111.5 mm | phase 1: 72.11 x 128.8 / 121.2 / 111.8; the tab's tip is 0.2 mm short of the ridge's start |
+| footprint | 71.7 x 128.6 / 122.8 / 111.5 mm | phase 1: 72.11 x 128.8 / 121.2 / 111.8 (the chinless case, and so its cover, is 1.8 longer since 2026-12-16); the tab's tip is 0.2 mm short of the ridge's start |
 | forces, one prong (beam estimates) | sliding drag 1.0 N; push on, peak 1.5 N; pull off, peak 1.7 N (1.1 to 4.6 over E 2500-3500, both stiffness bounds, mu 0.2-0.4) | two prongs: about 3.4 N to take it off (phase 2: 1.4 N each, 2.8 N) |
 
 ### Play: how much the cover can move at home (phase 3, `play.py`)
@@ -226,7 +226,7 @@ volumes, least distances) and vtk ray casts of the end faces and of the cover's 
 - **Logo**: with the cover on the back, its engraving lies over the case's own logo (area overlap with the lid STL's section, 1.000 for the icon and for the wordmark, centroid offset 0.00 mm, in
   every build) and the plate behind the engraving is solid for at least 0.8 (0.8 to 1.0 on the 3.68) mm below its floor everywhere (a slab test: the engraving never
   breaks into a key slot; the need is 0.6). **Border lines**: a rounded rectangle on the plate, 1.00 mm or more in from its edge (the slits' round ends are the nearest), 6.4 mm or more from the logos, straight long sides (x spread 0.005 mm), centred on the logos' axis, and the plate solid
-  behind them for 0.8 mm (0.8 on the keyed cover and the 3.68, the key-slot roofs included; 2.0 on the chinless). **Footprint**: x 71.66 / 71.64 / 71.68 mm against phase 1's 72.11, y 128.6 / 121.0 / 111.5 against 128.8 / 121.2 / 111.8.
+  behind them for 0.8 mm (0.8 on the keyed cover and the 3.68, the key-slot roofs included; 2.0 on the chinless). **Footprint**: x 71.66 / 71.64 / 71.68 mm against phase 1's 72.11, y 128.6 / 122.8 / 111.5 against 128.8 / 123.0 / 111.8 (chinless: both 1.8 longer with its case since 2026-12-16).
   **Tab**: the ridge's flat-top band lies inside the tongue outline in every build.
 - **It can fail**: the wrong covers must fail, and do. A key slot at one end only fails in the front-turned pose (the plate meets the caps: 124 mm3 at home on the standard build). A 16 mm corner extension meets a pad (all 16 keyed builds, the two poses with the stop on the right, 8.75 mm3 each: 32 failures). The ridge moved into J6's band fails (deflection 0.00 to 0.70 along the straight face, spread 0.70 against the 0.12 limit). 27bbdaf's cover fails the sharp-edge scan (275 touchable segments). `check.py --wrong`.
 - **Print**: `printcheck.py` reads every layer of the STLs: nothing hangs more than 0.31 mm past the layer below (the tab's bottom blend to the bed is R1.2: a bigger blend is a near-flat overhang
@@ -234,7 +234,7 @@ volumes, least distances) and vtk ray casts of the end faces and of the cover's 
   lie where the mesh puts them to 0.04 mm on every layer they stand in (probes: the lip, the tab's free span, the tongue, the taper and the ridge), including the tab's first layer on the CC2 (the foot's rounded
   to 0.3 where a 0.38 round left a first-layer line 0.55 wide that the CC2's classic walls and EFC 0.1 would drop); on the generic preset's Arachne walls two layers of the 1.2 mm taper leave a 0.28 mm gap
   between two lines (the CC2's classic walls fill it); the only bridges are one layer (z 0.6, or 0.4 and 0.6 on the 3.68) over the engravings' 0.2 to 0.4 deep voids (the logos and the border lines), where a line
-  hangs at most 1.0 mm past the layer below (0.76 before the logos' strokes were widened on 2026-11-07; the lid's own logos do the same). Generic presets: 1 h 17 / 1 h 10 / 1 h 11 and 22.6 / 20.8 / 20.5 g; CC2: 40 / 37 / 37 min and 23.7 / 22.0 / 21.4 g (keyed, chinless, 3.68).
+  hangs at most 1.0 mm past the layer below (0.76 before the logos' strokes were widened on 2026-11-07; the lid's own logos do the same). Generic presets: 1 h 17 / 1 h 11 / 1 h 11 and 22.6 / 21.0 / 20.5 g; CC2: 40 / 37 / 37 min and 23.7 / 22.2 / 21.4 g (keyed, chinless, 3.68).
   `inlay_check.py` switches the logo on in a copy of the plate file: filament 2 is laid only inside the two logo boxes on layers 0.2 and 0.4 (0.34 g on the keyed plate, the skirt included) and filament 1 uses 22.12 g against 22.61 g with the switch off
   (the border lines are not part of the switch). Since the strokes were widened, OrcaSlicer starts this plate file's first layer with filament 2, so the skirt is laid in the
   logo's colour (a priming loop that is thrown away; `inlay_check` counts it apart). The per-configuration projects still lay it in filament 1.

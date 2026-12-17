@@ -31,17 +31,17 @@ with the board 0.2 mm off), and the 4.26 build now checks it. The 3.68 keys keep
 its own.
 
 **4.26 chinless case, 2026-10-04 (touch-centric, new, not printed yet):** a 4.26 case with **no bottom keys** and
-the shortest chin: 117.4 mm tall instead of 125.0 (the wordmark was centred in what is left below the screen; since 2026-10-23 it is on the back). It is for
+the shortest chin: 119.2 mm tall instead of 125.0 (117.4 until 2026-12-16; the wordmark is on the back). It is for
 the stock touch panel (GDEQ0426T82-FT01C): touch does OK/Back, and the five side keys are as on the standard case.
-**Its board must NOT have the four bottom switches (SW9, SW8, SW3, SW2) fitted:** they stick out 1.9 mm past the
-board's bottom edge, into the chin wall, and the case will not close over them. Order the board without the bottom
-row, or remove them. Print **plate 3 "Case: touch panel, chinless, ..."** of `silkscreen-426-plates.3mf`: `tub-chinless`, `lid-chinless`
+**The board's four bottom switches (SW9, SW8, SW3, SW2) may stay soldered on** (since
+2026-12-16): the chin wall is 3.0 mm with a pocket behind each switch, 0.9 mm of wall outside it, and nothing presses
+them. This version of the case is not printed yet. Print **plate 3 "Case: touch panel, chinless, ..."** of `silkscreen-426-plates.3mf`: `tub-chinless`, `lid-chinless`
 (side keys included, with their supports set as on plate 1) and the shared `midplate`. No keys, cranks, rod,
 gate or coupons, so the gate coupon is not needed either.
 
 **4.26 light-strip chinless case, 2026-10-07 (new, not printed yet; in development, not released):** the chinless case for the plain panel with the
-Silkscreen light strip: the same 117.4 mm chin, the light-strip front, and the page keys and power as its only keys
-(no touch, no bottom row). The same board rule: **no bottom-row buttons (SW9, SW8, SW3, SW2)**. Print **plate 5 "Light-strip chinless
+Silkscreen light strip: the same 119.2 mm chin, the light-strip front, and the page keys and power as its only keys
+(no touch, no bottom row). As on the chinless case, the board's bottom-row buttons may stay fitted, **but here a fitted SW9 needs its left lug lead trimmed to 0.1 mm proud of the board and covered with Kapton**, as on the keyed light strip: the lead comes within 0.1 mm of the strip. Print **plate 5 "Light-strip chinless
 case"** of the author's CC2 plate file (`cc2-local/`, not in git): `tub-light-strip-chinless`, `lid-chinless` (the chinless case's lid: the lid does not depend on the panel)
 and the shared `midplate`.
 
@@ -280,7 +280,7 @@ the 4.26 standard case in Onshape and Ian took six of the changes, made here in 
   bites the last 3.8 mm of its pilot, 3.6 mm as printed (3.3 with the lid 0.3 open) like the two bottom screws, instead of 9.0
   (Emily B reports it stripped heads). The 3.68's screws are unchanged.
 - **The wordmark is on the lid's back, above the grip grooves** (the lid), and the chin is plain (the tub). On the 4.26 it
-  sits 2.6 mm above the top groove (the chinless case: above its grooves at 2 / 4 / 6); on the 3.68 the same distance. The
+  sits 2.6 mm above the top groove (the chinless case: above its grooves at 0.2 / 2.2 / 4.2); on the 3.68 the same distance. The
   book icon stays in the centre.
 - **No V at the parting line** (tub and lid): both halves are square.
 - **Side pads 1.2 mm proud** (the lid, which carries the side keys; was 1.5): 0.80 / 0.70 at the click.
@@ -434,7 +434,7 @@ hold the released builds only: the standard build, and on the 4.26 the chinless 
 |---|---|
 | 1 "Case: touch panel, bottom keys, ..." (3.68: "Case: standard: bare x3 panel, ...") | the standard tub, lid, midplate, 4 bottom keys, 4 crank-T, 2 gates (one is a spare) and the rod jig |
 | 2 "Only for APEM MJTP1117 boards: crank-M" | 4 crank-M |
-| 3 "Case: touch panel, chinless, ...", 4.26 only | the chinless tub and lid and the midplate, nothing else; only for a board without the bottom-row buttons (SW9/SW8/SW3/SW2) fitted (above) |
+| 3 "Case: touch panel, chinless, ...", 4.26 only | the chinless tub and lid and the midplate, nothing else; the board's bottom-row buttons (SW9/SW8/SW3/SW2) may stay fitted (above) |
 | 3 (3.68) / 4 (4.26) "Test prints" | the PCBA test-fit dummy, the chin coupon (3.68: coupon-strip) with a key to try in it (the hook keys' optional fit check), the gate coupon with a gate |
 
 The light-strip builds are in development (rev A, untested), are not released and are not in these files. The author's
@@ -447,8 +447,8 @@ extras, chinless, light-strip chinless).
    optional fit check for the hook keys; nothing is chosen from it. The case README's "Bottom keys" section says what
    to look for.
 2. **Print plate 1** (4.26: the GDEQ0426T82-FT01C touch and frontlight panel; 3.68: the bare x3 panel). On the 4.26
-   with a board without the bottom switches, print plate 3 (chinless, touch panel) instead; it needs none of steps 1,
-   3 and 4.
+   to leave the bottom switches unused, print plate 3 (chinless, touch panel) instead; it needs none of steps 1, 3
+   and 4.
 3. **Pick the cranks for your board's switches:** crank-T (plate 1) for SHOU HAN TS365ZJ switches, which every
    JLC-assembled board has; crank-M (plate 2) for APEM MJTP1117 switches.
 4. **Make the rod** (not printed): 63.25 mm of 1.75 mm PLA filament, straightened and cut in the rod jig. The steps
@@ -482,7 +482,9 @@ need them. The rafts under the keys and cranks are not supports: they are set pe
 
 - **Where:** each side key's hinge notch. For 3 mm from the key's root (where it joins the lid), the key's foot is
   cut away up to 1.05 mm above the bed, so the bar over it prints over air (3.4 mm on the 3.68 since 2026-10-12).
-  Each notch gets a small grid, 4 layers tall, with one 0.2 mm layer of air under the key. The slicer runs each grid
+  Each notch gets a small block, 4 layers tall, with one 0.2 mm layer of air under the key: a closed loop with rungs across
+  it, printed at 30 mm/s above the first layer (since 2026-12-16; the plain grid before it was one open zigzag line printed fast,
+  partly over nothing, and it left loose loops of filament by the power key). The slicer runs each grid
   1-1.5 mm past the key's root, under the lid's rounded back edge beside the hinge (a pinhead mark there at most). Nothing goes under the lid's logo, its grip
   grooves or its screw holes, and nothing on the tub.
 - **In the plate file** this is already set: the lid has supports on in manual mode (supports only inside a support
@@ -492,7 +494,8 @@ need them. The rafts under the keys and cranks are not supports: they are set pe
   one 0.2 mm air layer under the bar, with no dense interface, and about 0.4 mm off the walls beside it. Checked with the
   OrcaSlicer CLI only: not printed yet, and not opened in ElegooSlicer.
 - **From the STL instead:** in OrcaSlicer, on the lid only, set *Support* on, type *normal(manual)*, *on build plate
-  only*, top Z distance 0.2, top interface layers 0, support/object XY distance 0.4, and the raft's initial layer
+  only*, top Z distance 0.2, top interface layers 0, support/object XY distance 0.4, support wall loops 2, base
+  pattern spacing 0.4, support line width 0.42, support speed 30 mm/s, and the raft's initial layer
   expansion 0 (it also widens the support's first layer, into the slot behind the key). Then paint supports (or add
   a support enforcer) on the underside of each notch's roof only.
 
@@ -546,9 +549,9 @@ as below); the light-strip ones are in development and it will not offer them. T
 [README](../README.md#print-a-case) lists what each file contains.
 
 **1. Pick your slug,** `base[-sides][-nodev]`:
-- **base**, by your panel and your board's bottom row:
+- **base**, by your panel and whether you want the four bottom keys:
 
-  | | bottom-row buttons fitted (SW9, SW8, SW3, SW2) | bottom-row buttons NOT fitted |
+  | | with bottom keys (SW9, SW8, SW3, SW2 fitted) | chinless, no bottom keys (those buttons may stay fitted or be left off) |
   |---|---|---|
   | GDEQ0426T82-FT01C (touch + frontlight) | `standard` | `chinless` |
   | plain GDEY0426T82 + the Silkscreen light strip (in development, not released) | `light-strip` | `light-strip-chinless` |
@@ -619,10 +622,10 @@ case's CAD frame (the board's coordinates) for editing. The gate's STEP is in it
   lid, switched off ("Two-colour logo" above); the loose files are for other slicers or for editing.
 - **Front lines (optional):** `4.26/tub-front-lines`, `4.26/tub-front-lines-chinless`, `3.68/tub-front-lines`: the three shells of the lines (one part) on the tub's front, in its print frame ("Three front lines"). The plate files and projects already carry them, as a Negative Volume (engraved).
 - **Tubs:** `tub-standard`. `tub-light-strip` is for the light-strip case, which is in development and not released.
-- **4.26 chinless:** `tub-chinless` and `lid-chinless`, its own tub and lid, with the shared `midplate`. The board
-  must not have the bottom-row buttons (SW9/SW8/SW3/SW2) fitted.
+- **4.26 chinless:** `tub-chinless` and `lid-chinless`, its own tub and lid, with the shared `midplate`. The
+  board's bottom-row buttons (SW9/SW8/SW3/SW2) may stay fitted.
 - **4.26 light-strip chinless** (in development, not released): `tub-light-strip-chinless`, with `lid-chinless` and the
-  shared `midplate`. The same board rule.
+  shared `midplate`. The same for the board's buttons.
 - **Shared by both builds** (standard and light-strip): `lid` (with the side keys), `midplate`, `crank-T`, `crank-M`,
   `gate`. On the 4.26 the bottom key (`key-426`) and the coupons are shared too, and the chinless case uses the same
   `midplate` (and the same side keys, in its own lid).

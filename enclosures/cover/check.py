@@ -56,7 +56,7 @@ FLAT_TOL = 0.12         # mm: the ridge's deflection may vary this much along th
 D_MAX_ALLOW = 0.25      # mm: peak deflection along the whole path may exceed the design deflection d_eng by this much (the Z play moves the contact)
 FINGER_R = 7.0          # mm: the fingertip
 BEHIND_MIN = 0.6        # mm: plate left behind the engraving
-PHASE1_FOOTPRINT = {'keyed': (72.11, 128.8), 'chinless': (72.11, 121.2), 'x3': (72.11, 111.8)}     # the phase-1 STLs' x and y extents (mm)
+PHASE1_FOOTPRINT = {'keyed': (72.11, 128.8), 'chinless': (72.11, 123.0), 'x3': (72.11, 111.8)}     # the phase-1 STLs' x and y extents (mm; chinless +1.8 with its case, 2026-12-16)
 ANGLE_MAX = 25.0        # degrees: the push-on's contact angle at first touch
 POSES = {'front': (False, False), 'back': (True, False), 'front-turned': (False, True), 'back-turned': (True, True)}
 
