@@ -1,0 +1,805 @@
+{
+ "part": "Good Display GDEH0576T81, 5.76\" 920x680 AMEPD, SSD2677, 24-pin 0.5 mm FPC",
+ "source": {
+  "pdf": "silkscreen-5.76/hardware/reference/GDEH0576T81.pdf",
+  "page": "PDF page 5 (printed 4/17), \"1.4 Mechanical Drawing of EPD module\"",
+  "other_pages": "PDF p4 (printed 3/17) 1.3 Mechanical Specifications; PDF p6 (5/17) pin table; PDF p13 (12/17) inspection limits; PDF p14 (13/17) and p18 (17/17) handling",
+  "extractor": "silkscreen-5.76/tools/scratch/panel-576/extract_panel_576.py",
+  "method": "pymupdf page.get_drawings() vectors, as in enclosures/case-426/hardware/reference/extract/drawing_vectors.py:11; per-axis scale from the starred glass outline"
+ },
+ "units": "mm",
+ "frame": {
+  "name": "panel portrait frame",
+  "origin": "lower-left corner of the TFT glass, rear face",
+  "x": "+x right along the 99.5 edge",
+  "y": "+y up along the 125.4 edge",
+  "z": "+z toward the viewer; rear face of the glass z=0, display face z=0.90 (nominal)",
+  "view": "looking at the display face",
+  "fpc_edge": "right long edge, x = 99.5; the tail extends toward +x when unfolded",
+  "from_drawing": "the drawing front view is rotated 180 deg on the page (FPC on page-left); x = (400.282 - x_page)/sx, y = (y_page - 241.313)/sy; rear view (below it on the page) is the panel flipped about the page-horizontal axis: x = (400.282 - x_page)/sx, y = (685.399 - y_page)/sy; side view: z = 0.9*(437.799 - y_page)/1.000",
+  "native_landscape": "PDF p4 gives 920(H) x 680(V) px and outline 125.4(H) x 99.5(V): native landscape has the 125.4 edge horizontal. Turning the drawing sheet to read its notes gives that landscape view with the FPC on the BOTTOM long edge. This portrait frame is that landscape view rotated 90 deg counter-clockwise: (xL, yL) -> (x, y) = (99.5 - yL, xL). So native H (920 px, sources) runs along +y and native V (680 px, gates) along x, with the landscape bottom (FPC side) at x = 99.5."
+ },
+ "calibration": {
+  "sx_pt_per_mm": 1.152322,
+  "sy_pt_per_mm": 1.155227,
+  "basis": "glass outline quad path 8: 114.656 pt / 99.5 and 144.866 pt / 125.4 (both starred dims)",
+  "anisotropy_pct": 0.252,
+  "checks": [
+   {
+    "feature": "TFT OD 99.5 (glass width) *",
+    "printed_mm": 99.5,
+    "tol_mm": 0.2,
+    "drawn_pt": 114.657,
+    "extension_line_paths": [
+     19,
+     20
+    ],
+    "local_scale_pt_per_mm": 1.1523,
+    "measured_mm": 99.501,
+    "residual_mm": 0.001,
+    "within_tol": true
+   },
+   {
+    "feature": "TFT OD 125.4 (glass height) *",
+    "printed_mm": 125.4,
+    "tol_mm": 0.2,
+    "drawn_pt": 144.866,
+    "extension_line_paths": [
+     9,
+     10
+    ],
+    "local_scale_pt_per_mm": 1.1552,
+    "measured_mm": 125.4,
+    "residual_mm": 0.0,
+    "within_tol": true
+   },
+   {
+    "feature": "TFT AA 86.972 *",
+    "printed_mm": 86.972,
+    "tol_mm": 0.1,
+    "drawn_pt": 100.12,
+    "extension_line_paths": [
+     51,
+     52
+    ],
+    "local_scale_pt_per_mm": 1.1512,
+    "measured_mm": 86.885,
+    "residual_mm": -0.087,
+    "within_tol": true
+   },
+   {
+    "feature": "TFT AA 117.668 *",
+    "printed_mm": 117.668,
+    "tol_mm": 0.1,
+    "drawn_pt": 135.827,
+    "extension_line_paths": [
+     40,
+     41
+    ],
+    "local_scale_pt_per_mm": 1.1543,
+    "measured_mm": 117.576,
+    "residual_mm": -0.092,
+    "within_tol": true
+   },
+   {
+    "feature": "BORDER 88.17",
+    "printed_mm": 88.17,
+    "tol_mm": 0.2,
+    "drawn_pt": 102.121,
+    "extension_line_paths": [
+     61,
+     62
+    ],
+    "local_scale_pt_per_mm": 1.1582,
+    "measured_mm": 88.622,
+    "residual_mm": 0.452,
+    "within_tol": false
+   },
+   {
+    "feature": "BORDER 118.87",
+    "printed_mm": 118.87,
+    "tol_mm": 0.2,
+    "drawn_pt": 137.327,
+    "extension_line_paths": [
+     30,
+     31
+    ],
+    "local_scale_pt_per_mm": 1.1553,
+    "measured_mm": 118.874,
+    "residual_mm": 0.004,
+    "within_tol": true
+   },
+   {
+    "feature": "2.03 border to glass edge",
+    "printed_mm": 2.03,
+    "tol_mm": 0.2,
+    "drawn_pt": 2.014,
+    "extension_line_paths": [
+     127,
+     128
+    ],
+    "local_scale_pt_per_mm": 0.9921,
+    "measured_mm": 1.748,
+    "residual_mm": -0.282,
+    "within_tol": false
+   },
+   {
+    "feature": "2.63 AA to glass edge",
+    "printed_mm": 2.63,
+    "tol_mm": 0.2,
+    "drawn_pt": 3.014,
+    "extension_line_paths": [
+     89,
+     90
+    ],
+    "local_scale_pt_per_mm": 1.146,
+    "measured_mm": 2.616,
+    "residual_mm": -0.014,
+    "within_tol": true
+   },
+   {
+    "feature": "3.27 border to glass edge",
+    "printed_mm": 3.27,
+    "tol_mm": 0.2,
+    "drawn_pt": 3.523,
+    "extension_line_paths": [
+     115,
+     116
+    ],
+    "local_scale_pt_per_mm": 1.0774,
+    "measured_mm": 3.05,
+    "residual_mm": -0.22,
+    "within_tol": false
+   },
+   {
+    "feature": "3.87 AA to glass edge",
+    "printed_mm": 3.87,
+    "tol_mm": 0.2,
+    "drawn_pt": 4.537,
+    "extension_line_paths": [
+     77,
+     78
+    ],
+    "local_scale_pt_per_mm": 1.1724,
+    "measured_mm": 3.927,
+    "residual_mm": 0.057,
+    "within_tol": true
+   },
+   {
+    "feature": "55.48 glass edge to FPC tail edge",
+    "printed_mm": 55.48,
+    "tol_mm": 0.3,
+    "drawn_pt": 64.152,
+    "extension_line_paths": [
+     783,
+     784
+    ],
+    "local_scale_pt_per_mm": 1.1563,
+    "measured_mm": 55.532,
+    "residual_mm": 0.052,
+    "within_tol": true
+   },
+   {
+    "feature": "24 FPC tail length from glass edge",
+    "printed_mm": 24.0,
+    "tol_mm": 0.3,
+    "drawn_pt": 27.528,
+    "extension_line_paths": [
+     253,
+     254
+    ],
+    "local_scale_pt_per_mm": 1.147,
+    "measured_mm": 23.889,
+    "residual_mm": -0.111,
+    "within_tol": true
+   },
+   {
+    "feature": "6.00 PI stiffener (front view)",
+    "printed_mm": 6.0,
+    "tol_mm": 0.3,
+    "drawn_pt": 6.509,
+    "extension_line_paths": [
+     793,
+     794
+    ],
+    "local_scale_pt_per_mm": 1.0848,
+    "measured_mm": 5.649,
+    "residual_mm": -0.351,
+    "within_tol": false
+   },
+   {
+    "feature": "(3.69) contact length, reference (front view)",
+    "printed_mm": 3.69,
+    "tol_mm": 0.2,
+    "drawn_pt": 3.988,
+    "extension_line_paths": [
+     806,
+     805
+    ],
+    "local_scale_pt_per_mm": 1.0808,
+    "measured_mm": 3.461,
+    "residual_mm": -0.229,
+    "within_tol": false
+   },
+   {
+    "feature": "3.69 contact length (rear view)",
+    "printed_mm": 3.69,
+    "tol_mm": 0.2,
+    "drawn_pt": 3.988,
+    "extension_line_paths": [
+     268,
+     267
+    ],
+    "local_scale_pt_per_mm": 1.0808,
+    "measured_mm": 3.461,
+    "residual_mm": -0.229,
+    "within_tol": false
+   },
+   {
+    "feature": "12.50 tail width at contacts (rear view)",
+    "printed_mm": 12.5,
+    "tol_mm": 0.1,
+    "drawn_pt": 14.547,
+    "extension_line_paths": [
+     180,
+     181
+    ],
+    "local_scale_pt_per_mm": 1.1638,
+    "measured_mm": 12.592,
+    "residual_mm": 0.092,
+    "within_tol": true
+   },
+   {
+    "feature": "11.50 first-to-last contact centre (rear view)",
+    "printed_mm": 11.5,
+    "tol_mm": 0.05,
+    "drawn_pt": 13.505,
+    "extension_line_paths": [
+     169,
+     170
+    ],
+    "local_scale_pt_per_mm": 1.1743,
+    "measured_mm": 11.69,
+    "residual_mm": 0.19,
+    "within_tol": false
+   },
+   {
+    "feature": "0.50 tail edge to first contact centre (rear view)",
+    "printed_mm": 0.5,
+    "tol_mm": 0.1,
+    "drawn_pt": 0.521,
+    "extension_line_paths": [
+     191,
+     192
+    ],
+    "local_scale_pt_per_mm": 1.042,
+    "measured_mm": 0.451,
+    "residual_mm": -0.049,
+    "within_tol": true
+   },
+   {
+    "feature": "0.35 contact width (rear view)",
+    "printed_mm": 0.35,
+    "tol_mm": 0.03,
+    "drawn_pt": 0.494,
+    "extension_line_paths": [
+     203,
+     204
+    ],
+    "local_scale_pt_per_mm": 1.4114,
+    "measured_mm": 0.428,
+    "residual_mm": 0.078,
+    "within_tol": false
+   },
+   {
+    "feature": "0.50 contact pitch (rear view)",
+    "printed_mm": 0.5,
+    "tol_mm": 0.03,
+    "drawn_pt": 0.481,
+    "extension_line_paths": [
+     215,
+     216
+    ],
+    "local_scale_pt_per_mm": 0.962,
+    "measured_mm": 0.416,
+    "residual_mm": -0.084,
+    "within_tol": false
+   },
+   {
+    "feature": "Total 0.90 thickness (side view) *",
+    "printed_mm": 0.9,
+    "tol_mm": 0.1,
+    "drawn_pt": 1.0,
+    "extension_line_paths": [
+     562,
+     563
+    ],
+    "local_scale_pt_per_mm": 1.1111,
+    "note": "side view is a sketch: 1.000 pt drawn for 0.90 mm (would be 1.04 pt at the plan scale)"
+   }
+  ],
+  "conclusion": "Starred outline and AA dims agree with the vectors to <=0.09 mm, and the 55.48 FPC position and 24 tail length to <=0.11 mm. Sub-5 mm offsets, the border rectangle, the stiffener and contact details are sketched, not to scale (errors up to 0.45 mm). Use printed numbers; use vector-only features with +-0.3 mm uncertainty."
+ },
+ "glass": {
+  "outline": [
+   [
+    0,
+    0
+   ],
+   [
+    99.5,
+    0
+   ],
+   [
+    99.5,
+    125.4
+   ],
+   [
+    0,
+    125.4
+   ]
+  ],
+  "width": 99.5,
+  "height": 125.4,
+  "tol": 0.2,
+  "source": "printed \"TFT OD 99,5+-0.20 *\" and \"TFT OD 125,4+-0.20 *\" (* = focus control size, note 7)",
+  "corners": "drawn square; no chamfer or corner cut on the glass",
+  "chipping_allowance": "edge chip X<=6, Y<=0.4 mm; corner chip X<=1, Y<=1 mm (PDF p13 inspection table)",
+  "warp_allowance": "TFT warping T<=2 mm for 1.54-7.5 inch (PDF p13)",
+  "weight_g": [
+   28.08,
+   0.5
+  ]
+ },
+ "thickness": {
+  "total": 0.9,
+  "tol": 0.1,
+  "min": 0.8,
+  "max": 1.0,
+  "source": "printed \"Total 0.90+-0.10 (No protective film) *\" in the side view; PDF p4 outline x0.9(D)",
+  "protective_film": "excluded from 0.90; the shipping film (with its pull tab) adds to it until removed",
+  "layers_drawn": "NO. The side view is one 1.000 pt rectangle for the whole module (path 559) with the front-plane outlines drawn as zero-thickness lines on its top face; stroke width is 0.518 pt, half the drawn thickness. No TFT/FPL/PS thicknesses are printed.",
+  "layer_order": "TFT glass (rear) -> FPL -> PS (front). FPL-over-TFT from the p13 warp sketch, PS from the p14 mounting precautions.",
+  "tft_glass": {
+   "value": null,
+   "inferred_range": [
+    0.5,
+    0.7
+   ],
+   "note": "INFERRED, not in the PDF. Prior model of the Good Display 4.26\" (0.93 total) used 0.64 (enclosures/case-426/src/panel.py:22). Measure the bare ledge on a sample."
+  },
+  "bonding_ledge": "The FPL/PS front-plane stack stops short of the FPC edge, leaving bare TFT glass. The COG driver IC and the FPC bond sit on the front (+z) face of that glass ledge. Ledge top = TFT glass front face (z = t_tft)."
+ },
+ "active_area": {
+  "x0": 2.63,
+  "x1": 89.602,
+  "y0": 3.862,
+  "y1": 121.53,
+  "width": 86.972,
+  "height": 117.668,
+  "tol": 0.1,
+  "margins": {
+   "left_x0": 2.63,
+   "right_x1_to_fpc_edge": 9.898,
+   "bottom_y0": 3.862,
+   "top_y1": 3.87
+  },
+  "source": "printed \"TFT AA 86,972+-0,1*\", \"TFT AA 117,668+-0,1*\", 2,63 (x, non-FPC long edge), 3,87 (y); right and bottom margins are derived (99.5-86.972-2.63, 125.4-117.668-3.87). 2.63/3.87 carry the unspecified tolerance +-0.20 (note 5).",
+  "check": "920 x 0.1279 = 117.668, 680 x 0.1279 = 86.972 (PDF p4)"
+ },
+ "border": {
+  "x0": 2.03,
+  "x1": 90.2,
+  "y0": 3.26,
+  "y1": 122.13,
+  "width": 88.17,
+  "height": 118.87,
+  "tol": 0.2,
+  "margins": {
+   "left_x0": 2.03,
+   "right_x1_to_fpc_edge": 9.3,
+   "bottom_y0": 3.26,
+   "top_y1": 3.27
+  },
+  "source": "printed BORDER 88,17 / 118,87, 2,03 / 3,27; tolerance by note 5 (+-0.20)",
+  "meaning": "outer edge of the driven border region; it is the active area + 0.60 mm on every side (86.972+1.2=88.172, 117.668+1.2=118.868). A bezel window between AA and BORDER hides no pixels and shows only border ink."
+ },
+ "pixels": {
+  "resolution": "920 source x 680 gate (drawing note 3: \"680gate X 920source\")",
+  "pitch": 0.1279,
+  "dpi": 198,
+  "source_lines_axis": "the 920 sources are spaced along y (125.4 edge); gate lines are parallel to the FPC edge and spaced along x",
+  "origin": "UNKNOWN from the drawing (no S1/G1 marks). GxEPD2 discussion #183 reports PSR SHL=0 (right-to-left source scan) with a software mirror; determine pixel (0,0) on hardware."
+ },
+ "front_plane_outlines": {
+  "note": "Undimensioned vector outlines (converted with sx, sy; +-0.3 mm). Colour identity INFERRED.",
+  "outer_green": {
+   "polygon": [
+    [
+     0.45,
+     1.289
+    ],
+    [
+     95.588,
+     1.289
+    ],
+    [
+     95.588,
+     9.532
+    ],
+    [
+     92.984,
+     10.4
+    ],
+    [
+     92.104,
+     11.719
+    ],
+    [
+     92.104,
+     114.553
+    ],
+    [
+     93.401,
+     115.835
+    ],
+    [
+     93.401,
+     116.285
+    ],
+    [
+     95.588,
+     116.285
+    ],
+    [
+     95.588,
+     124.083
+    ],
+    [
+     0.45,
+     124.083
+    ]
+   ],
+   "paths": "102-109",
+   "identity": "INFERRED outer edge of the FPL/PS front-plane stack (the protective-film tab starts at it); it also appears in the side view on the top face (path 561, page x 290.134-399.763)"
+  },
+  "inner_magenta": {
+   "polygon": [
+    [
+     1.747,
+     3.028
+    ],
+    [
+     94.269,
+     3.028
+    ],
+    [
+     94.269,
+     7.821
+    ],
+    [
+     92.104,
+     7.821
+    ],
+    [
+     92.104,
+     8.241
+    ],
+    [
+     90.82,
+     9.532
+    ],
+    [
+     90.369,
+     9.532
+    ],
+    [
+     90.369,
+     116.285
+    ],
+    [
+     90.82,
+     116.285
+    ],
+    [
+     92.104,
+     117.579
+    ],
+    [
+     94.269,
+     117.579
+    ],
+    [
+     94.269,
+     122.789
+    ],
+    [
+     1.747,
+     122.789
+    ]
+   ],
+   "paths": "110-114",
+   "identity": "INFERRED inner front-plane boundary (FPL ink or edge seal); its x extent equals the drawn BORDER rectangle (page x 296.148-398.269)"
+  },
+  "ledge_widths_from_green": {
+   "fpc_edge_between_ears": 7.396,
+   "fpc_edge_at_corner_ears": 3.912,
+   "left_edge": 0.45,
+   "bottom_edge": 1.289,
+   "top_edge": 1.317,
+   "ears_y": [
+    [
+     1.289,
+     9.532
+    ],
+    [
+     116.285,
+     124.083
+    ]
+   ]
+  }
+ },
+ "driver_ic": {
+  "x0": 96.46,
+  "x1": 97.752,
+  "y0": 51.639,
+  "y1": 73.758,
+  "size": [
+   1.293,
+   22.119
+  ],
+  "path": 29,
+  "identity": "INFERRED: SSD2677 chip-on-glass on the front face of the TFT ledge (long thin rectangle drawn between the FPC bond and the front plane; in the side view as ticks at page x 287.64/289.12, paths 574/575). Height not given. PDF p18 (3): do not touch the IC bonding area."
+ },
+ "alignment_marks": [
+  {
+   "x0": 91.688,
+   "x1": 93.401,
+   "y0": 4.765,
+   "y1": 6.504,
+   "path": 50,
+   "identity": "INFERRED TFT alignment mark (magenta pentagon), FPC-side corners"
+  },
+  {
+   "x0": 91.688,
+   "x1": 93.401,
+   "y0": 119.312,
+   "y1": 121.056,
+   "path": 101,
+   "identity": "INFERRED TFT alignment mark (magenta pentagon), FPC-side corners"
+  }
+ ],
+ "protective_film_tab": {
+  "front_view": {
+   "x0": 85.585,
+   "x1": 95.588,
+   "y0": -8.691,
+   "y1": 11.719,
+   "hatched_part_y": [
+    -8.691,
+    1.289
+   ],
+   "path": 604
+  },
+  "rear_view_protrusion_beyond_glass": 9.981,
+  "protrusion_beyond_glass_front_view": 8.691,
+  "identity": "INFERRED pull tab of the shipping protective film (the thickness note says 0.90 excludes the film). Blue, hatched where it overhangs the bottom edge near the FPC corner. Remove before fitting; it is not a keep-out once removed."
+ },
+ "fpc": {
+  "exit_edge": "right long edge, x = 99.5",
+  "z_plane_unfolded": "on the TFT glass front face, z = t_tft (not printed; INFERRED 0.5-0.7), i.e. below the display face z = 0.9 by the FPL+PS thickness; FPC thickness not printed",
+  "bonded_on": "front (+z) face of the bare TFT glass ledge (FPC drawn on the top face in the side view, path 628, overlapping the glass from page x 285.626 to 287.146)",
+  "position": {
+   "near_edge_y": 55.48,
+   "far_edge_y": 67.98,
+   "centre_y": 61.73,
+   "tol": 0.3,
+   "measured_from": "the glass edge y = 0 (the short edge nearest the protective-film tab); corner (99.5, 0) is the reference corner",
+   "to_feature": "near (low-y) edge of the straight 12.50-wide tail (neck); extension lines paths 783/784, page y 241.313 -> 305.465",
+   "offset_from_glass_centre": -0.97
+  },
+  "width": {
+   "straight_tail_and_contact_end": 12.5,
+   "tol": 0.1,
+   "bond_end_wide_part": 23.856,
+   "note": "12.50 printed at the contact end (rear view); the vectors draw the whole straight part at the same width (14.547 pt front and rear). The wide part is vector-only."
+  },
+  "length_from_glass_edge": 24.0,
+  "length_tol": 0.3,
+  "tail_end_x": 123.5,
+  "bond_overlap_on_glass": 1.319,
+  "flare": {
+   "x_wide_end": 101.236,
+   "x_neck_end": 105.148,
+   "low_y_side_step": 6.025,
+   "high_y_side_step": 5.331,
+   "note": "asymmetric (vector-only): the wide part steps out 6.03 toward y=0 and 5.33 toward y=125.4; its centre is at y=61.38 vs the tail centre 61.73"
+  },
+  "outline_unfolded": [
+   [
+    98.181,
+    49.455
+   ],
+   [
+    101.236,
+    49.455
+   ],
+   [
+    105.148,
+    55.48
+   ],
+   [
+    123.5,
+    55.48
+   ],
+   [
+    123.5,
+    67.98
+   ],
+   [
+    105.148,
+    67.98
+   ],
+   [
+    101.236,
+    73.311
+   ],
+   [
+    98.181,
+    73.311
+   ]
+  ],
+  "outline_note": "CCW polygon in the frame with the tail flat and unfolded (plane of the TFT front face). Tail end and neck edges printed; flare and bond end from vectors (+-0.3). Tail-end corners are drawn with ~0.45 mm corner breaks.",
+  "pi_stiffener": {
+   "x0": 117.5,
+   "x1": 123.5,
+   "length": 6.0,
+   "tol": 0.3,
+   "full_width": true,
+   "face": "display (+z) face per the plan views; see contact_face",
+   "source": "printed \"6,00+-0,3 PI补强\" (PI stiffener), hatched in the front view (paths 630-711)"
+  },
+  "contacts": {
+   "count": 24,
+   "pitch": 0.5,
+   "pitch_tol": 0.03,
+   "width": 0.35,
+   "width_tol": 0.03,
+   "length": 3.69,
+   "length_tol": 0.2,
+   "x0": 119.81,
+   "x1": 123.5,
+   "centre_span": 11.5,
+   "centre_span_tol": 0.05,
+   "edge_to_first_centre": 0.5,
+   "edge_tol": 0.1,
+   "centres_y": [
+    55.98,
+    56.48,
+    56.98,
+    57.48,
+    57.98,
+    58.48,
+    58.98,
+    59.48,
+    59.98,
+    60.48,
+    60.98,
+    61.48,
+    61.98,
+    62.48,
+    62.98,
+    63.48,
+    63.98,
+    64.48,
+    64.98,
+    65.48,
+    65.98,
+    66.48,
+    66.98,
+    67.48
+   ],
+   "pin1_end": "UNKNOWN: no pin numbers on this drawing. The rear view has two dark marks at the contact end, a 1.74 x 1.74 at the high-y edge (path 252) and a 1.74 x 0.87 at the low-y edge (path 251); their meaning is not stated. Confirm pin 1 by continuity (pins 1/4 NC, 17 VSS, 24 VCOM, PDF p6).",
+   "source": "printed in the rear view: 12.50+-0.10, 11.50+-0.05, 0.50+-0.10 (edge to first contact centre), 0.35+-0.03 (width), 0.50+-0.03 (pitch), 3,69+-0,2 (length). The drawn fingers are schematic (about 28 strips at ~0.5 pt pitch) and are not used."
+  },
+  "contact_face": {
+   "value": "rear (-z) face when the tail is flat and unfolded",
+   "evidence": "the rear view draws the fingers and all contact dims; the front view draws only the hatched PI stiffener, the (3,69) reference in brackets and a 7.8 mm square mark",
+   "conflict": "the side view draws the stiffener box (path 627) on the -z side of the FPC line. For the 4.26\" GDEQ0426T82 the Good Display drawing showed the opposite (contacts on the display face; de-link_pcb/docs/records/final-review-2026-09-19/sections/06_eink_driver_connector.md:183-189).",
+   "confidence": "MEDIUM. Check on the part before fixing the extender pin order. The main board J2 (FH34SRJ-24S, top and bottom contact) accepts either face.",
+   "after_180_fold_behind_panel": "the contacts face +z (toward the panel rear); the stiffener faces away"
+  },
+  "marks": [
+   {
+    "name": "square mark on the display face",
+    "x0": 103.401,
+    "x1": 111.213,
+    "y0": 58.143,
+    "y1": 65.936,
+    "paths": [
+     582,
+     583,
+     584
+    ],
+    "identity": "UNKNOWN (square with two filled bars; label or component). Treat as a 0.3 mm keep-out on the +z face until checked."
+   },
+   {
+    "name": "rear mark, larger",
+    "face": "rear",
+    "x0": 117.283,
+    "x1": 119.025,
+    "y0": 66.386,
+    "y1": 68.124,
+    "path": 252
+   },
+   {
+    "name": "rear mark, smaller",
+    "face": "rear",
+    "x0": 117.283,
+    "x1": 119.025,
+    "y0": 55.98,
+    "y1": 56.849,
+    "path": 251
+   },
+   {
+    "name": "丝印白线 (silkscreen white line)",
+    "face": "rear",
+    "x": 99.916,
+    "y0": 52.505,
+    "y1": 70.735,
+    "path": 266,
+    "identity": "labelled on the drawing; INFERRED bond-position line 0.42 mm off the glass edge"
+   },
+   {
+    "name": "front-face lines across the tail",
+    "x": [
+     99.916,
+     102.115
+    ],
+    "paths": [
+     366,
+     367
+    ],
+    "identity": "INFERRED coverlay/ACF boundaries"
+   },
+   {
+    "name": "OLB bond pads (schematic)",
+    "x0": 98.632,
+    "x1": 99.5,
+    "y0": 49.906,
+    "y1": 72.895,
+    "paths": "336-496, 817-848"
+   }
+  ],
+  "thickness": {
+   "value": null,
+   "inferred": "about 0.1 in the flex; 0.30+-0.03 at the stiffener to suit J2 FH34SRJ (INFERRED, not printed on this drawing)"
+  }
+ },
+ "pinout_pdf_p6": [
+  "NC",
+  "GDR",
+  "RESE",
+  "NC",
+  "VSH2",
+  "TSCL",
+  "TSDA",
+  "BS",
+  "BUSY_N",
+  "RST_N",
+  "DC",
+  "CSB",
+  "SCL",
+  "SDA",
+  "VDDIO",
+  "VCC",
+  "VSS",
+  "VDD",
+  "VPP",
+  "VSH1",
+  "VGH",
+  "VSL",
+  "VGL",
+  "VCOM"
+ ]
+}

@@ -1,0 +1,7 @@
+cadquery==2.8.0
+trimesh==5.1.0
+manifold3d
+shapely
+numpy
+vtk            # pictures (render.py)
+pymupdf        # optional: reading the panel drawings in hardware/reference

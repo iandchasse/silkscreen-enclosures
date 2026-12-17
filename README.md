@@ -15,6 +15,11 @@
 are modelled in CadQuery, checked as they will be printed (the checks read the sliced G-code back), and sliced for
 OrcaSlicer. One repo, one folder per size.
 
+**Apart from these, [`enclosures/oasis`](enclosures/oasis) holds the Oasis design family:** two larger cases (5.76″ and
+7.5″ panels) held by their side like a Kindle Oasis. It is a different design with its own code, build and checks,
+AI-assisted, with its current round (v6 round 9) **not yet printed**, and nothing below (the Rev L status, the website's projects, the 32 configurations)
+describes it. Its [README](enclosures/oasis/README.md) is its design record.
+
 **Status.** Both cases are at **Rev L**: bell-crank bottom keys on a 1.75 mm filament rod, held by a printed side
 gate. The author has printed the standard build of each size (the 4.26″ with bottom keys and all four side keys, and
 the 3.68″) from Elegoo Centauri Carbon 2 plate files of the same parts. The chinless case, the key-pair
@@ -185,6 +190,10 @@ which also lists what to reprint after each design change.
   MJTP1117 boards, 3 the chinless case, 4 test prints (a PCBA test-fit dummy, the chin coupon with a key, the gate coupon
   with a gate). The 3.68 file has three: 1 the case, 2 the 4 `crank-M`, 3 test prints. The light-strip builds are not in
   them.
+- [`silkscreen-oasis-576-plates.3mf`](print/silkscreen-oasis-576-plates.3mf) and
+  [`silkscreen-oasis-750-plates.3mf`](print/silkscreen-oasis-750-plates.3mf): the Oasis family's plate files (5.76″ and
+  7.5″; six plates each, the current round not printed yet), written from [`enclosures/oasis`](enclosures/oasis/) in the same generic
+  OrcaSlicer setup. They are not part of the 4.26 / 3.68 builds above.
 - [`print/4.26/`](print/4.26/) and [`print/3.68/`](print/3.68/): every part on its own, `<part>.stl` in print pose and
   `<part>.step` in the CAD frame, plus `ROD.txt`. A loose STL needs the per-part settings above set by hand.
 - [`print/rod-jig.stl`](print/rod-jig.stl) and `.step`: the jig that straightens and cuts the filament rod.
@@ -203,6 +212,7 @@ build included (the light-strip ones too). `python -B make_plates.py --printer c
 |---|---|
 | [`enclosures/case-426/`](enclosures/case-426/) | The 4.26″ project: `src/` (the CadQuery model, the checks, `pipeline.py`), `hardware/` (the board copy, panel drawing, logo, light-strip geometry), `README.md` (the design reference: configurations, mechanisms, checks, history), `requirements.txt` |
 | [`enclosures/case-368/`](enclosures/case-368/) | The 3.68″ project, the same shape; `src/build.py` is the entry point |
+| [`enclosures/oasis/`](enclosures/oasis/) | The Oasis design family (5.76″ and 7.5″, AI-assisted, current round not printed): its own `src/`, `hardware/`, `README.md` and `HANDOFF.md`; its plate files are `print/silkscreen-oasis-*-plates.3mf` |
 | [`enclosures/make_plates.py`](enclosures/make_plates.py), [`rod_jig.py`](enclosures/rod_jig.py) | The plate files and per-configuration projects; the rod jig |
 | [`enclosures/BELL-CRANK-SPEC.md`](enclosures/BELL-CRANK-SPEC.md), [`SIDE-GATE-SPEC.md`](enclosures/SIDE-GATE-SPEC.md), [`BUTTONS.md`](enclosures/BUTTONS.md) | Design records of the bottom keys |
 | [`enclosures/OPEN-WORK.md`](enclosures/OPEN-WORK.md) | Open design work |
@@ -243,6 +253,9 @@ then `src/configs_slice.py` from `case-426`.
 The 3.68″, from `enclosures/case-368`: `src/build.py`, then for each of the two builds `mechanics.py`, `dummy.py`,
 `plates.py`, `slice_check.py` and `lid_close.py`; then, from `enclosures/`, `make_plates.py` and
 `make_plates.py configs --size 368`, and `case-426/src/configs_slice.py --size 368`.
+
+The Oasis family, from `enclosures/oasis`: `src/build.py` per size (`OASIS_SIZE=576` or `750`), then `src/plates3mf.py`
+for its plate files (which imports `make_plates.py` from here). `enclosures/oasis/HANDOFF.md` has the whole chain.
 
 The full commands and options are in [`enclosures/README.md`](enclosures/README.md#rebuilding).
 

@@ -23,6 +23,14 @@ Current design: **Rev L** (2026-09-28): bell-crank bottom keys on a 63.25 mm fil
 gate. Modelled and checked in all builds. Both cases have been printed from the plate files in [`print/`](../print/);
 the lid and tub changes made since 2026-10-19 have not.
 
+**The Oasis family** ([`oasis/`](oasis/), added 2026-12-16): two larger cases (5.76″ and 7.5″ panels) held by their side
+like a Kindle Oasis. It is a separate design, AI-assisted, its current round (v6 round 9) not printed yet: it shares none of the code, builds,
+checks or `print/4.26` / `print/3.68` files above, only `make_plates.py` (imported as a library) and copies of the board,
+the logo and the light strip's geometry. It has its own Python 3.11 environment (`oasis/requirements.txt`), its own
+[`README.md`](oasis/README.md) and [`HANDOFF.md`](oasis/HANDOFF.md); its plate files are
+`print/silkscreen-oasis-576-plates.3mf` and `print/silkscreen-oasis-750-plates.3mf`. Everything below is about the two
+Silkscreen cases.
+
 The folders were renamed on 2026-09-28 (`case-426` and `case-368` were named after the tools that first made them). Each
 project needs a Python 3.11 virtual environment made from its own `requirements.txt`; either environment can run the
 scripts in this folder. The commands below call it `$py`.

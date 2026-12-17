@@ -1,0 +1,9 @@
+# What stays out of git in the Oasis family. The repo's root .gitignore also covers __pycache__/, *.gcode and
+# print/cc2-local/ (Ian's CC2 plate files, this family's too: print/cc2-local/silkscreen-oasis-<size>-plates.3mf).
+
+# build output (src/build.py, src/slice.py, ...): regenerate it
+out/
+# the board's per-part solids, rebuilt from hardware/board/board.step by src/hw.py
+hardware/board/cache/
+# vendor drawings (not ours to redistribute): hardware/reference/SOURCES.md says where to get them
+hardware/reference/*.pdf

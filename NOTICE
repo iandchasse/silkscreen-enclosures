@@ -25,7 +25,12 @@ Copied from other Silkscreen projects (idc LLC, CERN-OHL-S v2):
   and NOTICE beside it. hardware/board.step, footprints.json and outline.json
   are derived from it by src/prepare_hardware.py. The board STEP carries the
   component 3D models that silkscreen-pcb ships under their vendors' terms.
-- enclosures/case-*/hardware/reference/light-strip/strip-geometry.json is a copy
+- enclosures/oasis/hardware/board/ holds the same derived board files
+  (board.step, footprints.json, outline.json, mechanical.json and the battery
+  model; board.step, footprints.json and outline.json are byte-identical to the
+  cases'), with silkscreen-pcb's LICENSE and NOTICE beside them.
+- enclosures/case-*/hardware/reference/light-strip/strip-geometry.json, and the
+  identical enclosures/oasis/hardware/reference/light-strip/strip-geometry.json, is a copy
   of the light strip's build/geometry.json (silkscreen-light-strip,
   tools/export_geometry.py), as of 2026-09-28, sha256
   9822e473633de14f608fc0812d98e34227f9af1dc9a55af421dcab55822739de.
@@ -35,8 +40,8 @@ Copied from other Silkscreen projects (idc LLC, CERN-OHL-S v2):
 Not covered by the license above:
 
 - The Silkscreen name and the logo artwork in enclosures/case-*/hardware/logo/
-  are used to emboss the cases. The license covers the case design; it does not
+  and enclosures/oasis/hardware/logo/ are used to emboss the cases. The license covers the case design; it does not
   grant rights to the Silkscreen name or logo.
 - Vendor reference files (the panel manufacturer's drawings and the switch
-  datasheets) are not distributed with this source; each case's
-  hardware/reference/SOURCES.md says where to get them.
+  datasheets) are not distributed with this source; each case's (and the
+  Oasis family's) hardware/reference/SOURCES.md says where to get them.

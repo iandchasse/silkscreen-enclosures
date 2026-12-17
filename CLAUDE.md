@@ -17,8 +17,16 @@ on the printer. Open design work is in `enclosures/OPEN-WORK.md`. Machine paths 
   up to date on disk, never commit it. Light-strip configurations are unreleased: the site shows none.
 - **Never commit** `out/`, `hardware/cache/`, `hardware/compare/`, `reference/retrocase/`, vendor PDFs or drawings,
   G-code, or `CLAUDE.local.md`. `.gitignore` covers them; don't force-add.
+- **The Oasis family** (`enclosures/oasis`, since 2026-12-16): two larger cases (5.76" and 7.5", AI-assisted; Ian
+  printed earlier rounds, the current one, v6 round 9, is not printed), moved here from a separate folder. A different
+  design with its own code, build and read-backs, kept apart from the 4.26 and 3.68: read its `README.md` and
+  `HANDOFF.md` first (HANDOFF restates these rules). What differs: `enclosures/make_plates.py` is only a library to it
+  (`oasis/src/plates3mf.py` writes `print/silkscreen-oasis-*-plates.3mf` and, with `--printer cc2`, the files in
+  `print/cc2-local/`); `pipeline.py`, `make_plates.py configs` and the showcase don't cover it, so run its chain from
+  `enclosures/oasis` (`OASIS_SIZE=576|750`); it has no supports at all and takes M2 x 12 (five) and M2 x 8 (two). Also
+  never commit its `hardware/board/cache/` or `hardware/reference/*.pdf` (its own `.gitignore` covers them).
 - **The light strip** is a separate repo (silkscreen-light-strip). Its geometry reaches the cases only through
-  `hardware/reference/light-strip/strip-geometry.json` (one copy per case, identical); `docs/images/optics_heatmaps.png`
+  `hardware/reference/light-strip/strip-geometry.json` (one copy per case and one in `enclosures/oasis`, identical); `docs/images/optics_heatmaps.png`
   is a copy of its optics model for the showcase.
 
 ## What Ian wants
